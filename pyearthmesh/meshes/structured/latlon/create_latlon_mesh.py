@@ -22,56 +22,6 @@ DEFAULT_FIELD_WIDTH = 20
 COORDINATE_FILL_VALUE = -9999.0
 
 
-def _validate_mesh_parameters(
-    longitude_left: float,
-    latitude_bottom: float,
-    resolution_degrees: float,
-    num_columns: int,
-    num_rows: int,
-    output_filename: str,
-) -> None:
-    """
-    Validate input parameters for mesh creation.
-
-    Args:
-        longitude_left: Left boundary longitude
-        latitude_bottom: Bottom boundary latitude
-        resolution_degrees: Cell resolution in degrees
-        num_columns: Number of columns
-        num_rows: Number of rows
-        output_filename: Output file path
-
-    Raises:
-        ValueError: If any parameter is invalid
-        FileNotFoundError: If output directory doesn't exist
-    """
-    if not (-180.0 <= longitude_left <= 180.0):
-        raise ValueError(
-            f"Longitude must be between -180 and 180 degrees, got {longitude_left}"
-        )
-
-    if not (-90.0 <= latitude_bottom <= 90.0):
-        raise ValueError(
-            f"Latitude must be between -90 and 90 degrees, got {latitude_bottom}"
-        )
-
-    if resolution_degrees <= 0:
-        raise ValueError(f"Resolution must be positive, got {resolution_degrees}")
-
-    if num_columns <= 0 or num_rows <= 0:
-        raise ValueError(
-            f"Columns and rows must be positive integers, got columns={num_columns}, rows={num_rows}"
-        )
-
-    if not isinstance(output_filename, str) or not output_filename.strip():
-        raise ValueError("Output filename must be a non-empty string")
-
-    # Check if output directory exists
-    output_dir = os.path.dirname(output_filename)
-    if output_dir and not os.path.exists(output_dir):
-        raise FileNotFoundError(f"Output directory does not exist: {output_dir}")
-
-
 def _create_boundary_geometry(
     longitude_left: float,
     latitude_bottom: float,
@@ -121,6 +71,7 @@ def create_latlon_mesh(
     nrow_in: int,
     sFilename_output_in: str,
     pBoundary_in: Optional[str] = None,
+    iFlag_fill_hole_in: Union[bool, int] = False,
 ) -> List:
     """
     Create a rectangular latitude/longitude based mesh with cell topology and neighbor relationships.
@@ -353,19 +304,73 @@ def create_latlon_mesh(
     # ...............
 
     try:
+        # Pass 1: Determine active cells intersecting boundary
+        grid_active = np.zeros((nrow_in, ncolumn_in), dtype=bool)
+
         for iRow in range(1, nrow_in + 1):
             for iColumn in range(1, ncolumn_in + 1):
-                lCellID = (iRow - 1) * ncolumn_in + iColumn
-                # define a polygon here
                 x1 = xleft + ((iColumn - 1) * xspacing)
                 y1 = ybottom + ((iRow - 1) * yspacing)
-
                 x2 = xleft + ((iColumn) * xspacing)
                 y2 = ybottom + ((iRow - 1) * yspacing)
-
                 x3 = xleft + ((iColumn) * xspacing)
                 y3 = ybottom + ((iRow) * yspacing)
+                x4 = xleft + ((iColumn - 1) * xspacing)
+                y4 = ybottom + ((iRow) * yspacing)
 
+                ring = ogr.Geometry(ogr.wkbLinearRing)
+                ring.AddPoint(x1, y1)
+                ring.AddPoint(x2, y2)
+                ring.AddPoint(x3, y3)
+                ring.AddPoint(x4, y4)
+                ring.AddPoint(x1, y1)
+
+                pPolygon = ogr.Geometry(ogr.wkbPolygon)
+                pPolygon.AddGeometry(ring)
+
+                if (
+                    pBoundary is None
+                    or pPolygon.Within(pBoundary)
+                    or pPolygon.Intersects(pBoundary)
+                ):
+                    grid_active[iRow - 1, iColumn - 1] = True
+
+        # Hole filling pass
+        if iFlag_fill_hole_in:
+            try:
+                from scipy.ndimage import binary_fill_holes
+
+                grid_active = binary_fill_holes(grid_active)
+            except ImportError:
+                pass
+
+            # Fill single-cell boundary notches/pockets (cells with >= 3 cardinal neighbors)
+            for _ in range(2):
+                pad = np.pad(grid_active, 1, mode="constant", constant_values=False)
+                cardinal_neighbors = (
+                    pad[:-2, 1:-1].astype(int)
+                    + pad[2:, 1:-1].astype(int)
+                    + pad[1:-1, :-2].astype(int)
+                    + pad[1:-1, 2:].astype(int)
+                )
+                new_active = grid_active | (cardinal_neighbors >= 3)
+                if np.array_equal(new_active, grid_active):
+                    break
+                grid_active = new_active
+
+        # Pass 2: Generate cells and topology for active grid locations
+        for iRow in range(1, nrow_in + 1):
+            for iColumn in range(1, ncolumn_in + 1):
+                if not grid_active[iRow - 1, iColumn - 1]:
+                    continue
+
+                lCellID = (iRow - 1) * ncolumn_in + iColumn
+                x1 = xleft + ((iColumn - 1) * xspacing)
+                y1 = ybottom + ((iRow - 1) * yspacing)
+                x2 = xleft + ((iColumn) * xspacing)
+                y2 = ybottom + ((iRow - 1) * yspacing)
+                x3 = xleft + ((iColumn) * xspacing)
+                y3 = ybottom + ((iRow) * yspacing)
                 x4 = xleft + ((iColumn - 1) * xspacing)
                 y4 = ybottom + ((iRow) * yspacing)
 
@@ -393,37 +398,25 @@ def create_latlon_mesh(
                 dLongitude_center = np.mean(aCoords_gcs[0:4, 0])
                 dLatitude_center = np.mean(aCoords_gcs[0:4, 1])
 
-                iFlag = False
-                if pPolygon.Within(pBoundary):
-                    iFlag = True
-                else:
-                    # then check intersection
-                    if pPolygon.Intersects(pBoundary):
-                        iFlag = True
-                    else:
-                        pass
-
-                if iFlag == True:
-                    aLatlon, dArea = add_cell_into_list(
-                        aLatlon,
-                        lCellID,
-                        iRow,
-                        iColumn,
-                        dLongitude_center,
-                        dLatitude_center,
-                        aCoords_gcs,
-                    )
-                    # save feature
-                    pFeature.SetGeometry(pPolygon)
-                    pFeature.SetField("cellid", lCellID)
-                    pFeature.SetField("longitude", dLongitude_center)
-                    pFeature.SetField("latitude", dLatitude_center)
-                    pFeature.SetField("area", dArea)
-                    pLayer.CreateFeature(pFeature)
-                    # add to dictionary
-                    aLatlon_dict[lCellID] = lCellIndex
-                    lCellIndex = lCellIndex + 1
-                    pass
+                aLatlon, dArea = add_cell_into_list(
+                    aLatlon,
+                    lCellID,
+                    iRow,
+                    iColumn,
+                    dLongitude_center,
+                    dLatitude_center,
+                    aCoords_gcs,
+                )
+                # save feature
+                pFeature.SetGeometry(pPolygon)
+                pFeature.SetField("cellid", lCellID)
+                pFeature.SetField("longitude", dLongitude_center)
+                pFeature.SetField("latitude", dLatitude_center)
+                pFeature.SetField("area", dArea)
+                pLayer.CreateFeature(pFeature)
+                # add to dictionary
+                aLatlon_dict[lCellID] = lCellIndex
+                lCellIndex = lCellIndex + 1
     except Exception as e:
         print(f"Error processing mesh grid rows and columns: {e}")
         raise

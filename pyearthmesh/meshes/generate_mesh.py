@@ -210,6 +210,7 @@ def generate_mesh(
     iFlag_global: int | None = None,
     iFlag_save_mesh: int | None = None,
     iFlag_rotation: int | None = None,
+    iFlag_fill_hole: int | None = None,
     iFlag_use_mesh_dem: int | None = None,
     iFlag_land_ocean_mask: int | None = None,
     sFilename_land_ocean_mask: str | None = None,
@@ -279,6 +280,11 @@ def generate_mesh(
     )
     _iFlag_rotation = (
         iFlag_rotation if iFlag_rotation is not None else _get("iFlag_rotation", 0)
+    )
+    _iFlag_fill_hole = (
+        iFlag_fill_hole
+        if iFlag_fill_hole is not None
+        else _get("iFlag_fill_hole", _get("fill_holes", _get("fill_hole", 0)))
     )
     _iFlag_mesh_boundary = (
         iFlag_mesh_boundary
@@ -425,6 +431,17 @@ def generate_mesh(
         "sFilename_jigsaw_mesh_netcdf"
     )
     _aConfig_jigsaw = aConfig_jigsaw or _get("aConfig_jigsaw") or _get("jigsaw")
+    if _aConfig_jigsaw is None and _iFlag_run_jigsaw == 1:
+        from pyearthmesh.classes.meshconfig import JigsawConfig
+
+        _aConfig_jigsaw = JigsawConfig().get_default_config()
+    if isinstance(_aConfig_jigsaw, dict):
+        if _dResolution_meter is not None:
+            _res_km = _dResolution_meter / 1000.0
+            if "dResolution_river_network" not in _aConfig_jigsaw:
+                _aConfig_jigsaw["dResolution_river_network"] = _res_km
+            if "dResolution_watershed_boundary" not in _aConfig_jigsaw:
+                _aConfig_jigsaw["dResolution_watershed_boundary"] = _res_km
     _iResolution_index = (
         iResolution_index
         if iResolution_index is not None
@@ -489,6 +506,7 @@ def generate_mesh(
             nrow,
             _sFilename_mesh,
             resolved_wkt,
+            iFlag_fill_hole_in=bool(_iFlag_fill_hole),
         )
 
     elif mesh_type_name == "mpas":
