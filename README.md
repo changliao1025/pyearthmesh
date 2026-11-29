@@ -1,5 +1,6 @@
 ### PyEarthMesh
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24646121.svg)](https://doi.org/10.5281/zenodo.24646121)
 [![License](https://img.shields.io/badge/license-BSD%203--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
 [![PyPI version](https://badge.fury.io/py/pyearthmesh.svg)](https://badge.fury.io/py/pyearthmesh)
