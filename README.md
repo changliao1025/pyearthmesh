@@ -110,6 +110,8 @@ Several publications describe the algorithms used in `PyEarth` in detail. If you
 
 * Chang Liao. (2022). PyEarth: A lightweight Python package for Earth science (Software). Zenodo. https://doi.org/10.5281/zenodo.6109987
 
+* Chang Liao. (2026). PyEarthmesh: A lightweight mesh generation and manipulation package for Earth science applications. (Software). Zenodo. https://doi.org/10.5281/zenodo.24646121
+
 PyEarth is also supporting several other Python packages/projects, including:
 
 * Liao et al., (2023). pyflowline: a mesh-independent river network generator for hydrologic models. Journal of Open Source Software, 8(91), 5446, https://doi.org/10.21105/joss.05446
