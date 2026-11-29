@@ -1,5 +1,6 @@
 ### PyEarthMesh
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24646121.svg)](https://doi.org/10.5281/zenodo.24646121)
 [![License](https://img.shields.io/badge/license-BSD%203--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
 [![PyPI version](https://badge.fury.io/py/pyearthmesh.svg)](https://badge.fury.io/py/pyearthmesh)
@@ -108,6 +109,8 @@ Copyright © 2022, Battelle Memorial Institute
 Several publications describe the algorithms used in `PyEarth` in detail. If you make use of `PyEarth` in your work, please consider including a reference to the following:
 
 * Chang Liao. (2022). PyEarth: A lightweight Python package for Earth science (Software). Zenodo. https://doi.org/10.5281/zenodo.6109987
+
+* Chang Liao. (2026). PyEarthmesh: A lightweight mesh generation and manipulation package for Earth science applications. (Software). Zenodo. https://doi.org/10.5281/zenodo.24646121
 
 PyEarth is also supporting several other Python packages/projects, including:
 
