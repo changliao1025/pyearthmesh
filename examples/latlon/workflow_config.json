@@ -8,7 +8,7 @@
     "run_on_hpc": false
   },
   "resolutions": {
-    "degree": 0.16666666666666666
+    "degree": 0.1
   },
   "flags": {
     "global": false,
@@ -19,7 +19,7 @@
   },
   "paths": {
     "output_workspace": "../../data/qinghaihu",
-    "output_mesh": "lake_latlon_20km.geojson",
+    "output_mesh": "lake_latlon_0.1degree.geojson",
     "mesh_boundary": "",
     "region_geometry": ""
   },

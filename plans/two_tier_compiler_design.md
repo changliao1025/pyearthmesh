@@ -153,11 +153,11 @@ workflow:
   run_on_hpc: false                  # Local execution
 
 resolutions:
-  degree: 0.16666666666666666        # Angular resolution (~20 km cell spacing)
+  degree: 0.1                        # Angular resolution (~11 km cell spacing)
 
 paths:
-  output_workspace: ../../data/qinghaihu   # Relative to config file
-  output_mesh: lake_latlon_20km.geojson     # Output filename
+  output_workspace: ../../data/qinghaihu         # Relative to config file
+  output_mesh: lake_latlon_0.1degree.geojson     # Output filename
   region_geometry: ""                      # Vector boundary mask
 
 region:
