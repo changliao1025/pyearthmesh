@@ -100,7 +100,7 @@ def test_compile_workflow_passes_jigsaw_flags_and_controls():
     assert config["dResolution_watershed_boundary"] == 3.0
 
 
-def test_mpas_workflow_resolution_mapping_from_json():
+def test_mpas_workflow_resolution_mapping_from_config():
     config = compile_workflow(
         {
             "workflow": {"mesh_type": "mpas"},
@@ -584,37 +584,19 @@ region:
     assert compiled["nrow"] == 40
 
 
-def test_yaml_and_json_parity_for_examples():
+def test_example_yaml_configs_compile():
     from pathlib import Path
 
     base_examples = Path(__file__).resolve().parent.parent / "examples"
-    mesh_families = ["latlon", "mpas", "healpix", "isea", "rhealpix"]
+    mesh_families = ["latlon", "healpix", "isea", "rhealpix"]
 
     for mesh in mesh_families:
         yaml_path = base_examples / mesh / "workflow_config.yaml"
-        json_path = base_examples / mesh / "workflow_config.json"
-
         assert yaml_path.is_file(), f"Missing {yaml_path}"
-        assert json_path.is_file(), f"Missing {json_path}"
 
         config_yaml = load_workflow_config(yaml_path)
-        config_json = load_workflow_config(json_path)
-
         compiled_yaml = compile_workflow(config_yaml)
-        compiled_json = compile_workflow(config_json)
-
-        # Both YAML and JSON should produce identical compiled keys and values
-        # (excluding sFilename_model_configuration which records the specific config file path)
-        for k in compiled_yaml:
-            if k == "sFilename_model_configuration":
-                continue
-            assert (
-                k in compiled_json
-            ), f"Key {k} missing in JSON compiled output for {mesh}"
-            assert compiled_yaml[k] == compiled_json[k], (
-                f"Value mismatch for key {k} in mesh {mesh}: "
-                f"{compiled_yaml[k]} (YAML) != {compiled_json[k]} (JSON)"
-            )
+        assert compiled_yaml["mesh_type"] == mesh
 
 
 def test_directory_and_stem_resolution(tmp_path):
@@ -643,21 +625,6 @@ def test_directory_and_stem_resolution(tmp_path):
 
 
 def test_dump_workflow_config_roundtrip(tmp_path):
-    cfg_initial = (
-        load_workflow_config(
-            {
-                "workflow": {"mesh_type": "healpix", "case_index": 5},
-                "resolutions": {"meter": 25000.0},
-                "paths": {"output_workspace": str(tmp_path / "out")},
-            }
-            if False
-            else tmp_path / "nonexistent"
-        )
-        if False
-        else None
-    )
-
-    # Load from minimal dict via dump
     test_dict = {
         "workflow": {
             "date": "20261031",
@@ -676,7 +643,7 @@ def test_dump_workflow_config_roundtrip(tmp_path):
     }
 
     yaml_target = tmp_path / "dumped.yaml"
-    dump_workflow_config(test_dict, yaml_target, fmt="yaml")
+    dump_workflow_config(test_dict, yaml_target)
     assert yaml_target.is_file()
 
     loaded_yaml = load_workflow_config(yaml_target)
@@ -684,13 +651,13 @@ def test_dump_workflow_config_roundtrip(tmp_path):
     assert loaded_yaml["resolutions"]["meter"] == 25000.0
     assert loaded_yaml["features"]["use_tiles"] is True
 
-    json_target = tmp_path / "dumped.json"
-    dump_workflow_config(test_dict, json_target, fmt="json")
-    assert json_target.is_file()
 
-    loaded_json = load_workflow_config(json_target)
-    assert loaded_json["workflow"]["mesh_type"] == "healpix"
-    assert loaded_json["resolutions"]["meter"] == 25000.0
+def test_json_workflow_config_rejected(tmp_path):
+    json_file = tmp_path / "workflow_config.json"
+    json_file.write_text('{"workflow": {"mesh_type": "latlon"}}', encoding="utf-8")
+
+    with pytest.raises(ValueError, match="Only YAML"):
+        load_workflow_config(json_file)
 
 
 def test_load_workflow_config_invalid_structure(tmp_path):

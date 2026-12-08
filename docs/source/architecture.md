@@ -11,7 +11,7 @@ It is a member of the **PyEarthSuite** ecosystem, providing comprehensive capabi
 PyEarthMesh is built around four core design principles:
 
 1. **Two-Tier Compiler Architecture (Frontend vs. Backend Separation)**:
-   - **Tier 1 (Frontend Intent)**: Users express mesh requirements in intuitive, mesh-agnostic scientific terms (domain boundary, target cell sizes in km, feature refinement flags) via a single JSON file (`workflow_config.json`) or a `WorkflowSpec` object.
+   - **Tier 1 (Frontend Intent)**: Users express mesh requirements in intuitive, mesh-agnostic scientific terms (domain boundary, target cell sizes in km, feature refinement flags) via a single YAML file (`workflow_config.yaml`) or a `WorkflowSpec` object.
    - **Compiler Boundary**: The [`compile_workflow()`](../../pyearthmesh/config/config_manager.py) engine lowers high-level intent into the specific parameter vocabulary, units, and flags required by low-level mesh generators.
    - **Tier 2 (Backend Execution)**: Mesh-native Case adapters (`MPASCase`, `LatLonCase`, etc.) orchestrate directory preparation, binary execution, and output handling.
 
@@ -23,7 +23,7 @@ PyEarthMesh is built around four core design principles:
    - Generators can run standalone or be driven through the unified workflow layer.
 
 3. **In-Memory Transformation Pipeline**:
-   - Eliminates intermediate flat configuration files. Configuration flows in memory from JSON $\rightarrow$ `WorkflowSpec` $\rightarrow$ compiled dictionary $\rightarrow$ Case object.
+   - Eliminates intermediate flat configuration files. Configuration flows in memory from YAML $\rightarrow$ `WorkflowSpec` $\rightarrow$ compiled dictionary $\rightarrow$ Case object.
 
 4. **Multi-Scale and High-Resolution Storage**:
    - Meshes scale from regional watersheds to global domains with 100M+ cells.
@@ -36,7 +36,7 @@ PyEarthMesh is built around four core design principles:
 ```mermaid
 flowchart TD
     subgraph Frontend ["Tier 1: Frontend Specification"]
-        JSON["workflow_config.json"]
+        YAML["workflow_config.yaml"]
         Spec["WorkflowSpec (In-Memory)"]
     end
 
@@ -75,7 +75,7 @@ flowchart TD
         SLURM["SLURM Job Scripts (HPC)"]
     end
 
-    JSON --> Compile
+    YAML --> Compile
     Spec --> Compile
     Compile --> Registry
     Registry --> Workflows
@@ -154,7 +154,7 @@ I/O utilities, format converters, and spatial conditioning tools.
 The standard execution lifecycle flows through 4 distinct phases:
 
 ```text
-1. Load & Resolve Paths      load_workflow_config("workflow_config.json")
+1. Load & Resolve Paths      load_workflow_config("workflow_config.yaml")
            │
            ▼
 2. Compile Spec              compile_workflow(spec)

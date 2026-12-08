@@ -1,5 +1,4 @@
 import datetime
-import json
 import os
 import stat
 from pathlib import Path
@@ -147,31 +146,18 @@ class jigsawcase:
         """Run the JIGSAW mesh generation.
 
         Calls run_jigsaw using the configuration stored in
-        self.sFilename_model_configuration. The configuration JSON
+        self.sFilename_model_configuration. The configuration YAML
         must contain all required run_jigsaw parameters.
         """
-        import json
+        import yaml
 
         from pyearthmesh.meshes.unstructured.jigsaw.run_jigsaw import run_jigsaw
 
         if self.sFilename_model_configuration is None:
             raise ValueError("sFilename_model_configuration is not set")
 
-        from pathlib import Path
-
-        ext = Path(self.sFilename_model_configuration).suffix.lower()
-        if ext in (".yaml", ".yml"):
-            try:
-                import yaml
-
-                with open(self.sFilename_model_configuration, encoding="utf-8") as f:
-                    aConfig = yaml.safe_load(f)
-            except ImportError:
-                with open(self.sFilename_model_configuration, encoding="utf-8") as f:
-                    aConfig = json.load(f)
-        else:
-            with open(self.sFilename_model_configuration, encoding="utf-8") as f:
-                aConfig = json.load(f)
+        with open(self.sFilename_model_configuration, encoding="utf-8") as f:
+            aConfig = yaml.safe_load(f)
 
         projector = [0.0, 0.0]
         geom, gprj, mesh, mprj = run_jigsaw(

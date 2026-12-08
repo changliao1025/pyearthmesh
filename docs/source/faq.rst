@@ -26,7 +26,7 @@ Installation & Dependencies
 Mesh Generation & Workflow
 ==========================
 
-3. Can I run mesh generation without creating a JSON file?
+3. Can I run mesh generation without creating a YAML file?
 ----------------------------------------------------------
 
    Yes! You can pass a standard Python dictionary directly into ``create_workflow``:
@@ -51,7 +51,7 @@ Mesh Generation & Workflow
 
    .. code-block:: python
 
-      workflow = create_workflow("workflow_config.json")
+      workflow = create_workflow("workflow_config.yaml")
       workflow.create_hpc_job(slurm="slurm_partition", hours=8)
 
    This creates ``run_mpas.py`` and ``submit.job`` in your output workspace.

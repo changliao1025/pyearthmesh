@@ -32,42 +32,39 @@ docs/
 
 Generating an MPAS mesh requires two simple steps:
 
-### 1. Create a Configuration File (`workflow_config.json`)
+### 1. Create a Configuration File (`workflow_config.yaml`)
 
-```json
-{
-  "workflow": {
-    "mesh_type": "mpas",
-    "case_index": 1,
-    "model": "jigsaw",
-    "debug": true,
-    "run_on_hpc": false
-  },
-  "resolutions": {
-    "ocean_km": 100.0,
-    "land_km": 50.0,
-    "river_network_km": 5.0,
-    "coastline_km": 10.0,
-    "lake_boundary_km": 5.0
-  },
-  "paths": {
-    "region_geometry": "path/to/region_boundary.geojson",
-    "output_workspace": "./output/my_mpas_mesh",
-    "river_network_raster": "path/to/river_network.tif"
-  },
-  "jigsaw": {
-    "standalone": true,
-    "create_directory": true,
-    "ncolumn_space": 3600,
-    "nrow_space": 1800,
-    "iFlag_geom": true,
-    "iFlag_spac": true,
-    "iFlag_spac_ocean": true,
-    "iFlag_spac_land": true,
-    "iFlag_geom_river_network": true,
-    "iFlag_spac_river_network": true
-  }
-}
+```yaml
+workflow:
+  mesh_type: mpas
+  case_index: 1
+  model: jigsaw
+  debug: true
+  run_on_hpc: false
+
+resolutions:
+  ocean_km: 100.0
+  land_km: 50.0
+  river_network_km: 5.0
+  coastline_km: 10.0
+  lake_boundary_km: 5.0
+
+paths:
+  region_geometry: path/to/region_boundary.geojson
+  output_workspace: ./output/my_mpas_mesh
+  river_network_raster: path/to/river_network.tif
+
+jigsaw:
+  standalone: true
+  create_directory: true
+  ncolumn_space: 3600
+  nrow_space: 1800
+  iFlag_geom: true
+  iFlag_spac: true
+  iFlag_spac_ocean: true
+  iFlag_spac_land: true
+  iFlag_geom_river_network: true
+  iFlag_spac_river_network: true
 ```
 
 ### 2. Run Mesh Generation in Python
@@ -77,7 +74,7 @@ from pathlib import Path
 from pyearthmesh.config.config_manager import create_workflow
 
 # 1. Initialize workflow from config file
-workflow = create_workflow(Path("workflow_config.json"))
+workflow = create_workflow(Path("workflow_config.yaml"))
 
 # 2. Prepare output workspace
 workflow.setup()

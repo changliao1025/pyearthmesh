@@ -1,7 +1,7 @@
 """Configuration and two-tier workflow subsystem for PyEarthMesh.
 
 Provides loaders, dumpers, compilers, and workflow factories for generating
-structured, spherical, and unstructured meshes from user-friendly YAML or JSON
+structured, spherical, and unstructured meshes from user-friendly YAML
 workflow specifications.
 """
 

@@ -2,9 +2,9 @@
 
 > **Status: ACTIVE SPECIFICATION (CORE ARCHITECTURE IMPLEMENTED & YAML-EXTENDED)**
 > - **Core Compiler Boundary:** Implemented via [`compile_workflow()`](../pyearthmesh/config/config_manager.py) and [`WorkflowSpec`](../pyearthmesh/config/workflows/base.py).
-> - **Specification Formats:** **YAML (primary, comment-enabled)** and **JSON (backward-compatible, programmatic)** via [`load_workflow_config()`](../pyearthmesh/config/config_manager.py) and [`dump_workflow_config()`](../pyearthmesh/config/config_manager.py).
+> - **Specification Format:** **YAML (comment-enabled)** via [`load_workflow_config()`](../pyearthmesh/config/config_manager.py) and [`dump_workflow_config()`](../pyearthmesh/config/config_manager.py).
 > - **Implemented Workflow Adapters:** `MPASWorkflow`, `LatLonWorkflow`, `HealpixWorkflow`, `ISEAWorkflow`, `RHEALPixWorkflow`.
-> - **Test Suite:** Passing in [`tests/test_compile_workflow.py`](../tests/test_compile_workflow.py) (including YAML loading with comments, extension resolution, roundtrip dumping, and YAML/JSON compile parity across all 5 mesh families) and [`tests/test_workflow_spec.py`](../tests/test_workflow_spec.py).
+> - **Test Suite:** Passing in [`tests/test_compile_workflow.py`](../tests/test_compile_workflow.py) (including YAML loading with comments, extension resolution, roundtrip dumping, and example YAML compilation) and [`tests/test_workflow_spec.py`](../tests/test_workflow_spec.py).
 > - **Future Extensions:** Workflow classes for square, hexagon, tin, dggrid meshes can be added using the same compiler boundary.
 
 ---
@@ -23,7 +23,7 @@ A robust design must be mesh-family aware rather than assuming a single backend-
 
 The architecture enforces a strict separation:
 
-- **Tier 1: High-Level Domain Specification (YAML / JSON):** User intent, spatial resolutions, boundary constraints, and execution controls.
+- **Tier 1: High-Level Domain Specification (YAML):** User intent, spatial resolutions, boundary constraints, and execution controls.
 - **Tier 2: Compiled Backend Execution Model:** Engine-specific native configuration, geometry generators, and runtime case orchestration (`setup()`, `run()`, `create_hpc_job()`).
 
 ---
@@ -61,7 +61,6 @@ By adopting **YAML** as the primary human-facing format:
 - **Inline and Block Comments (`# ...`):** Users can thoroughly document grids, parameter origins, and modeling decisions directly in the file.
 - **Cleaner Syntax:** Whitespace-based indentation eliminates bracket clutter and improves readability.
 - **Native Types & Multi-Line Strings:** Seamless representation of numbers, booleans, lists, mappings, and WKT boundary strings.
-- **Full Backward Compatibility:** JSON is a formal syntactic subset of YAML; `pyearthmesh` seamlessly accepts both `.yaml`/`.yml` and `.json` files.
 
 ---
 
@@ -92,7 +91,7 @@ Mesh families have fundamentally different parameter requirements:
 ## 4. Layered Architecture
 
 ```text
-User Workflow File (workflow_config.yaml / workflow_config.json)
+User Workflow File (workflow_config.yaml)
         │
         ▼
 Frontend Config Loader: load_workflow_config()
@@ -316,14 +315,13 @@ features:
 ### 6.1 Configuration Manager (`pyearthmesh/config/config_manager.py`)
 
 - `load_workflow_config(filename: str | Path) -> dict[str, Any]`:
-  - Resolves path: if directory, automatically discovers `workflow_config.yaml`, `workflow_config.yml`, or `workflow_config.json`. If extensionless stem, checks `.yaml`, `.yml`, `.json`.
+  - Resolves path: if directory, automatically discovers `workflow_config.yaml` or `workflow_config.yml`. If extensionless stem, checks `.yaml` and `.yml`.
   - Parses YAML with comments using `yaml.safe_load()`.
-  - Parses JSON using `json.load()`.
   - Merges loaded dictionary with `DEFAULT_CONFIG`.
   - Resolves platform-specific paths (`Linux`, `Windows`, `Darwin`, `default`).
   - Normalizes run date.
-- `dump_workflow_config(config: dict, filename: str | Path, fmt: str | None = None) -> None`:
-  - Exports workflow dictionary to `.yaml` or `.json`.
+- `dump_workflow_config(config: dict, filename: str | Path) -> None`:
+  - Exports workflow dictionary to `.yaml`.
   - Excludes internal non-serializable fields (e.g. `config_file` object).
 - `compile_workflow(spec_or_config) -> dict[str, Any]`:
   - Dispatches to registered mesh-family compiler.
@@ -341,7 +339,7 @@ features:
 ## 7. Acceptance & Verification Criteria
 
 1. **Comment Support:** Users can freely add `# comments` throughout workflow files without triggering parser errors.
-2. **Dual-Format Parity:** Equivalent `.yaml` and `.json` workflow specifications compile to identical backend-native configs (verified via unit test `test_yaml_and_json_parity_for_examples`).
-3. **Directory & Stem Auto-Discovery:** `create_workflow(dir_path)` and `create_workflow(stem_without_ext)` seamlessly resolve the configuration file.
-4. **Clean Serialization:** `dump_workflow_config()` writes clean YAML or JSON files that reload identically.
+2. **YAML-Only Validation:** Example `.yaml` workflow specifications compile cleanly, and unsupported `.json` config files are rejected with a clear `ValueError`.
+3. **Directory & Stem Auto-Discovery:** `create_workflow(dir_path)` and `create_workflow(stem_without_ext)` seamlessly resolve the YAML configuration file.
+4. **Clean Serialization:** `dump_workflow_config()` writes clean YAML files that reload identically.
 5. **No Regressions:** All existing workflows (`MPASWorkflow`, `LatLonWorkflow`, `HealpixWorkflow`, `ISEAWorkflow`, `RHEALPixWorkflow`) maintain full backward compatibility.

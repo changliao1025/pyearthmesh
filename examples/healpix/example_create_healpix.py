@@ -1,4 +1,4 @@
-"""Create a Healpix mesh using the unified workflow configuration (YAML/JSON)."""
+"""Create a Healpix mesh using the unified workflow configuration (YAML)."""
 
 from pathlib import Path
 

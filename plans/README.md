@@ -21,7 +21,7 @@ This directory contains architectural specifications, implementation plans, and 
 ### 1. [`two_tier_compiler_design.md`](two_tier_compiler_design.md)
 - **Role:** Master architecture document for the configuration and workflow subsystem.
 - **Key Concepts:**
-  - **Tier 1 (Frontend Spec):** [`WorkflowSpec`](../pyearthmesh/config/workflows/base.py) defines high-level domain intent (region, resolution, features, paths) independent of mesh backends. Supported via user-friendly **YAML with inline/block comments (`#`)** as primary format, alongside JSON for programmatic pipelines.
+  - **Tier 1 (Frontend Spec):** [`WorkflowSpec`](../pyearthmesh/config/workflows/base.py) defines high-level domain intent (region, resolution, features, paths) independent of mesh backends. Supported via user-friendly **YAML with inline/block comments (`#`)**.
   - **Compiler Boundary:** [`compile_workflow()`](../pyearthmesh/config/config_manager.py) compiles the generic spec into backend-native configurations for specific generators.
   - **Tier 2 (Execution Model):** Mesh-native Case adapters (`MPASCase`, `LatLonCase`, `HealpixCase`, `ISEACase`, `RHEALPixCase`) orchestrate workspace preparation (`setup()`) and execution (`run()`).
 - **Current Support:**

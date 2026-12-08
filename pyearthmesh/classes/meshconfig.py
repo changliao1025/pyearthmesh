@@ -1,8 +1,9 @@
-import json
 import os
 import warnings
 from abc import ABC, abstractmethod
 from pathlib import Path
+
+import yaml
 
 
 class BaseMeshConfig(ABC):
@@ -712,16 +713,16 @@ class ConfigManager:
 
     @staticmethod
     def load_config(filename):
-        """Load a configuration from a JSON file
+        """Load a configuration from a YAML file
 
         Args:
-            filename (str or Path): Path to the configuration file
+            filename (str or Path): Path to the YAML configuration file
 
         Returns:
             dict: The loaded configuration
         """
-        with open(filename) as f:
-            config = json.load(f)
+        with open(filename, encoding="utf-8") as f:
+            config = yaml.safe_load(f) or {}
 
         # Validate if mesh_type is specified
         if "mesh_type" in config:
@@ -732,11 +733,11 @@ class ConfigManager:
 
     @staticmethod
     def save_config(config, filename):
-        """Save a configuration to a JSON file
+        """Save a configuration to a YAML file
 
         Args:
             config (dict): Configuration dictionary to save
-            filename (str or Path): Path to save the configuration file
+            filename (str or Path): Path to save the YAML configuration file
         """
         # Validate if mesh_type is specified
         if "mesh_type" in config:
@@ -748,5 +749,5 @@ class ConfigManager:
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         # Write to file
-        with open(filename, "w") as f:
-            json.dump(config, f, indent=4)
+        with open(filename, "w", encoding="utf-8") as f:
+            yaml.safe_dump(config, f, sort_keys=False, default_flow_style=False)
