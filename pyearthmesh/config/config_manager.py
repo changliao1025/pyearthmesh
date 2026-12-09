@@ -1,6 +1,34 @@
+import importlib.resources as importlib_resources
 import platform
 from pathlib import Path
 from typing import Any
+
+# ==============================================================================
+# Project & Package Path Resolution
+# ==============================================================================
+
+
+def package_root(package_name: str = "pyearthmesh") -> Path:
+    """Get the installation root directory of the package."""
+    try:
+        return Path(str(importlib_resources.files(package_name))).resolve()
+    except Exception:
+        return Path(__file__).resolve().parents[1]
+
+
+def project_root() -> Path:
+    """Find repository root by searching upward for setup.py or pyproject.toml."""
+    this_path = Path(__file__).resolve()
+    for parent in this_path.parents:
+        if (parent / "setup.py").exists() or (parent / "pyproject.toml").exists():
+            return parent
+    return package_root().parent
+
+
+def join_project_path(*args: str) -> Path:
+    """Join components of a path relative to the project root."""
+    return project_root().joinpath(*args)
+
 
 # ==============================================================================
 # Workflow configuration loader and dumper
@@ -297,7 +325,7 @@ def dump_workflow_config(
         yaml.safe_dump(export_dict, f, sort_keys=False, default_flow_style=False)
 
 
-def create_model_configuration(
+def create_configuration(
     filename: str | Path,
     mesh_type: str = "mpas",
     case_index: int = 1,
@@ -309,7 +337,7 @@ def create_model_configuration(
     region: dict[str, Any] | None = None,
     **kwargs: Any,
 ) -> dict[str, Any]:
-    """Generate a PyEarthMesh template configuration file in YAML format.
+    """Generate a PyEarthMesh YAML configuration file.
 
     Args:
         filename (str | Path): Destination YAML configuration file path.
@@ -330,6 +358,11 @@ def create_model_configuration(
     from datetime import datetime
 
     dest = Path(filename).expanduser().resolve()
+    if dest.suffix.lower() == ".json":
+        raise ValueError(
+            f"JSON configuration files are no longer supported ({dest}). "
+            "Use a .yaml or .yml extension instead."
+        )
     dest.parent.mkdir(parents=True, exist_ok=True)
 
     date_str = date or datetime.now().strftime("%Y%m%d")
@@ -380,9 +413,6 @@ def create_model_configuration(
 
     dump_workflow_config(config_data, dest)
     return config_data
-
-
-create_mesh_template_configuration_file = create_model_configuration
 
 
 # ==============================================================================
@@ -530,3 +560,10 @@ def create_workflow(config_or_path):
             f"Available: {', '.join(sorted(_WORKFLOWS))}"
         )
     return _WORKFLOWS[mesh_type](config)
+
+
+def load_configuration(filename: str | Path):
+    """Load a YAML configuration file and return an instantiated workflow object."""
+    if not isinstance(filename, (str, Path)):
+        raise TypeError("filename must be a path string or Path")
+    return create_workflow(filename)

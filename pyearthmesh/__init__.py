@@ -28,9 +28,15 @@ if TYPE_CHECKING:
     from pyearthmesh.classes.vertex import pyvertex
 
 from pyearthmesh.config import (
-    create_model_configuration,
+    compile_workflow,
+    create_configuration,
     create_workflow,
+    dump_workflow_config,
+    join_project_path,
+    load_configuration,
     load_workflow_config,
+    package_root,
+    project_root,
 )
 
 _CLASS_MAP = {
@@ -57,9 +63,15 @@ __all__ = [
     "pympas",
     "pytin",
     "pydggrid",
-    "create_model_configuration",
+    "compile_workflow",
+    "create_configuration",
     "create_workflow",
+    "dump_workflow_config",
+    "join_project_path",
+    "load_configuration",
     "load_workflow_config",
+    "package_root",
+    "project_root",
 ]
 
 

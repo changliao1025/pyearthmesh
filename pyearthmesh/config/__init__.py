@@ -8,11 +8,15 @@ workflow specifications.
 from pyearthmesh.config.config_manager import (
     DEFAULT_CONFIG,
     compile_workflow,
-    create_model_configuration,
+    create_configuration,
     create_workflow,
     dump_workflow_config,
     get_available_workflow_types,
+    join_project_path,
+    load_configuration,
     load_workflow_config,
+    package_root,
+    project_root,
     register_workflow,
 )
 from pyearthmesh.config.workflows.base import (
@@ -24,11 +28,15 @@ from pyearthmesh.config.workflows.base import (
 __all__ = [
     "DEFAULT_CONFIG",
     "compile_workflow",
-    "create_model_configuration",
+    "create_configuration",
     "create_workflow",
     "dump_workflow_config",
     "get_available_workflow_types",
+    "join_project_path",
+    "load_configuration",
     "load_workflow_config",
+    "package_root",
+    "project_root",
     "register_workflow",
     "BaseCase",
     "BaseWorkflow",

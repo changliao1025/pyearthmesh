@@ -666,3 +666,36 @@ def test_load_workflow_config_invalid_structure(tmp_path):
 
     with pytest.raises(ValueError, match="must contain a mapping/dictionary object"):
         load_workflow_config(invalid_file)
+
+
+def test_unified_config_api_and_roots(tmp_path):
+    import pyearthmesh
+    from pyearthmesh.config import (
+        create_configuration,
+        join_project_path,
+        load_configuration,
+        package_root,
+        project_root,
+    )
+
+    assert package_root().is_dir()
+    assert project_root().is_dir()
+    assert join_project_path("pyearthmesh", "config").is_dir()
+    assert not hasattr(pyearthmesh.config, "create_model_configuration")
+    assert not hasattr(pyearthmesh.config, "create_mesh_template_configuration_file")
+
+    yaml_out = tmp_path / "latlon_cfg.yaml"
+    cfg = create_configuration(
+        yaml_out,
+        mesh_type="latlon",
+        resolution_degree=1.0,
+        workspace_output=tmp_path / "out",
+    )
+    assert yaml_out.is_file()
+    assert cfg["workflow"]["mesh_type"] == "latlon"
+
+    wf = load_configuration(yaml_out)
+    assert wf.case.config["mesh_type"] == "latlon"
+
+    with pytest.raises(ValueError):
+        create_configuration(tmp_path / "bad.json")
