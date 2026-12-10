@@ -141,7 +141,7 @@ class TestCreateCoastlineBuffer(unittest.TestCase):
         )
 
         with patch.dict(sys.modules, modules), patch.object(
-            coastline_mod, "_prepare_coastline_vector", return_value=expected_prepared
+            coastline_mod, "simplify_vector_geometry", return_value=expected_prepared
         ) as mock_prepare:
             result = coastline_mod.create_coastline_buffer(
                 dThreshold_area_island=1000.0,
@@ -159,9 +159,10 @@ class TestCreateCoastlineBuffer(unittest.TestCase):
         mock_prepare.assert_called_once_with(
             expected_wo,
             expected_prepared,
+            dTolerance=0.002,
             iFlag_antarctic=0,
-            iFlag_simplify_coastline=1,
-            dTolerance_simplify=0.002,
+            iFlag_simplify=1,
+            verbose=True,
         )
         mock_buffer.assert_called_once_with(
             expected_prepared,
@@ -171,6 +172,99 @@ class TestCreateCoastlineBuffer(unittest.TestCase):
             min_area=1000.0,
             verbose=True,
         )
+
+    def test_create_coastline_buffer_with_custom_land_vector(self):
+        mock_ne = MagicMock()
+        mock_remove = MagicMock()
+        mock_buffer = MagicMock(return_value=3)
+        modules = {
+            **_make_pyearth_modules(mock_ne, mock_remove),
+            **_make_pyearthbuffer_modules(mock_buffer),
+        }
+        custom_land = self.workspace / "custom_land.parquet"
+        custom_land.write_text("placeholder")
+        output_file = str(self.workspace / "coastline_buffer.parquet")
+        expected_wo = os.path.join(
+            str(self.workspace), "land_ocean_mask_wo_island.parquet"
+        )
+
+        with patch.dict(sys.modules, modules):
+            result = coastline_mod.create_coastline_buffer(
+                dThreshold_area_island=500.0,
+                dDistance_buffer_meter=2000.0,
+                sFilename_out=output_file,
+                iFlag_antarctic_in=1,
+                iFlag_simplify_in=0,
+                sFilename_land_vector_in=str(custom_land),
+            )
+
+        self.assertEqual(result, 3)
+        mock_ne.assert_not_called()
+        mock_remove.assert_called_once_with(str(custom_land), expected_wo, 500.0)
+        mock_buffer.assert_called_once_with(
+            expected_wo,
+            output_file,
+            2000.0,
+            dissolve=False,
+            min_area=500.0,
+            verbose=False,
+        )
+
+    def test_create_coastline_buffer_missing_custom_land_vector_raises(self):
+        mock_ne = MagicMock()
+        mock_remove = MagicMock()
+        mock_buffer = MagicMock()
+        modules = {
+            **_make_pyearth_modules(mock_ne, mock_remove),
+            **_make_pyearthbuffer_modules(mock_buffer),
+        }
+        missing_land = str(self.workspace / "does_not_exist.parquet")
+        output_file = str(self.workspace / "coastline_buffer.parquet")
+
+        with patch.dict(sys.modules, modules):
+            with self.assertRaises(FileNotFoundError):
+                coastline_mod.create_coastline_buffer(
+                    dThreshold_area_island=500.0,
+                    dDistance_buffer_meter=2000.0,
+                    sFilename_out=output_file,
+                    sFilename_land_vector_in=missing_land,
+                )
+
+    def test_prepare_coastline_vector_with_internal_ring_removal(self):
+        mock_ne = MagicMock()
+        mock_remove = MagicMock()
+        mock_remove_rings = MagicMock()
+        modules = _make_pyearth_modules(mock_ne, mock_remove)
+        rem_rings_mod = types.ModuleType(
+            "pyearth.toolbox.management.vector.remove_internal_polygon"
+        )
+        rem_rings_mod.remove_internal_polygon = mock_remove_rings
+        modules["pyearth.toolbox.management.vector.remove_internal_polygon"] = (
+            rem_rings_mod
+        )
+
+        with patch.dict(sys.modules, modules):
+            result = coastline_mod.prepare_coastline_vector(
+                sWorkspace_output=str(self.workspace),
+                iFlag_antarctic_in=1,
+                dThreshold_area_island=1000.0,
+                iFlag_remove_internal_rings_in=1,
+                iFlag_simplify_coastline_in=0,
+            )
+
+        expected_ne = os.path.join(
+            str(self.workspace), "land_ocean_mask_naturalearth.parquet"
+        )
+        expected_wo = os.path.join(
+            str(self.workspace), "land_ocean_mask_wo_island.parquet"
+        )
+        expected_rings = os.path.join(
+            str(self.workspace), "land_ocean_mask_wo_internal_ring.parquet"
+        )
+        self.assertEqual(result, expected_rings)
+        mock_ne.assert_called_once_with(expected_ne, sResolution_coastal="110m")
+        mock_remove.assert_called_once_with(expected_ne, expected_wo, 1000.0)
+        mock_remove_rings.assert_called_once_with(expected_wo, expected_rings)
 
 
 if __name__ == "__main__":
