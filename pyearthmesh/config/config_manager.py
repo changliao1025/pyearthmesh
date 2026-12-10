@@ -1,7 +1,34 @@
-import json
+import importlib.resources as importlib_resources
 import platform
 from pathlib import Path
 from typing import Any
+
+# ==============================================================================
+# Project & Package Path Resolution
+# ==============================================================================
+
+
+def package_root(package_name: str = "pyearthmesh") -> Path:
+    """Get the installation root directory of the package."""
+    try:
+        return Path(str(importlib_resources.files(package_name))).resolve()
+    except Exception:
+        return Path(__file__).resolve().parents[1]
+
+
+def project_root() -> Path:
+    """Find repository root by searching upward for setup.py or pyproject.toml."""
+    this_path = Path(__file__).resolve()
+    for parent in this_path.parents:
+        if (parent / "setup.py").exists() or (parent / "pyproject.toml").exists():
+            return parent
+    return package_root().parent
+
+
+def join_project_path(*args: str) -> Path:
+    """Join components of a path relative to the project root."""
+    return project_root().joinpath(*args)
+
 
 # ==============================================================================
 # Workflow configuration loader and dumper
@@ -10,9 +37,8 @@ from typing import Any
 # one and only source of truth for a run; there is no intermediate flat config
 # file any more.
 #
-# Primary format is YAML (.yaml / .yml) to allow inline and block comments (#),
-# making workflow specifications transparent and user-friendly. JSON (.json)
-# is also supported for programmatic workflows and backward compatibility.
+# Configuration files use YAML (.yaml / .yml) to allow inline and block
+# comments (#), making workflow specifications transparent and user-friendly.
 #
 # ``load_workflow_config`` resolves platform-specific and relative paths and
 # normalises the run date.
@@ -183,17 +209,16 @@ def _resolve_config_path(filename: str | Path) -> Path:
         for candidate_name in (
             "workflow_config.yaml",
             "workflow_config.yml",
-            "workflow_config.json",
         ):
             candidate = path / candidate_name
             if candidate.is_file():
                 return candidate
         raise FileNotFoundError(
-            f"No workflow configuration file (workflow_config.yaml, workflow_config.yml, "
-            f"or workflow_config.json) found in directory: {path}"
+            f"No workflow configuration file (workflow_config.yaml or "
+            f"workflow_config.yml) found in directory: {path}"
         )
     if not path.is_file():
-        for ext in (".yaml", ".yml", ".json"):
+        for ext in (".yaml", ".yml"):
             candidate = path.with_suffix(ext)
             if candidate.is_file():
                 return candidate
@@ -201,30 +226,23 @@ def _resolve_config_path(filename: str | Path) -> Path:
 
 
 def _parse_config_file(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise FileNotFoundError(f"Workflow configuration file not found: {path}")
     ext = path.suffix.lower()
-    if ext in (".yaml", ".yml"):
-        try:
-            import yaml
-        except ImportError as exc:
-            raise ImportError(
-                "PyYAML is required to parse YAML workflow configuration files. "
-                "Please install pyyaml with `pip install pyyaml` or `conda install pyyaml`."
-            ) from exc
-        with path.open(encoding="utf-8") as f:
-            raw = yaml.safe_load(f)
-    elif ext == ".json":
-        with path.open(encoding="utf-8") as f:
-            raw = json.load(f)
-    else:
-        # Fallback: attempt YAML first (YAML parser also accepts JSON and comments), then JSON
-        try:
-            import yaml
-
-            with path.open(encoding="utf-8") as f:
-                raw = yaml.safe_load(f)
-        except Exception:
-            with path.open(encoding="utf-8") as f:
-                raw = json.load(f)
+    if ext not in (".yaml", ".yml"):
+        raise ValueError(
+            f"Unsupported configuration file format {ext!r} for {path}. "
+            "Only YAML (.yaml, .yml) files are supported."
+        )
+    try:
+        import yaml
+    except ImportError as exc:
+        raise ImportError(
+            "PyYAML is required to parse YAML workflow configuration files. "
+            "Please install pyyaml with `pip install pyyaml` or `conda install pyyaml`."
+        ) from exc
+    with path.open(encoding="utf-8") as f:
+        raw = yaml.safe_load(f)
 
     if raw is None:
         raw = {}
@@ -236,12 +254,11 @@ def _parse_config_file(path: Path) -> dict[str, Any]:
 
 
 def load_workflow_config(filename: str | Path) -> dict[str, Any]:
-    """Load a workflow YAML or JSON file, apply defaults, and resolve relative paths.
+    """Load a workflow YAML file, apply defaults, and resolve relative paths.
 
     Supports:
         - YAML (.yaml, .yml) with inline/block comments (#)
-        - JSON (.json) for backward compatibility
-        - Directory paths containing workflow_config.yaml / .yml / .json
+        - Directory paths containing workflow_config.yaml / .yml
         - Path stems without file extension
     """
     resolved_path = _resolve_config_path(filename)
@@ -273,29 +290,15 @@ def load_workflow_config(filename: str | Path) -> dict[str, Any]:
 def dump_workflow_config(
     config: dict[str, Any],
     filename: str | Path,
-    fmt: str | None = None,
 ) -> None:
-    """Dump a workflow configuration dictionary to a YAML or JSON file.
+    """Dump a workflow configuration dictionary to a YAML file.
 
     Args:
         config (dict[str, Any]): Workflow configuration dictionary.
-        filename (str | Path): Destination file path.
-        fmt (str | None): Target format ('yaml', 'yml', or 'json'). If None,
-            inferred from filename suffix (defaults to 'yaml').
+        filename (str | Path): Destination YAML file path.
     """
     dest = Path(filename).expanduser().resolve()
     dest.parent.mkdir(parents=True, exist_ok=True)
-
-    if fmt is None:
-        ext = dest.suffix.lower()
-        if ext in (".yaml", ".yml"):
-            fmt = "yaml"
-        elif ext == ".json":
-            fmt = "json"
-        else:
-            fmt = "yaml"
-    else:
-        fmt = fmt.lower()
 
     # Clean serializable dictionary: exclude internal 'config_file' and convert Path to str
     export_dict: dict[str, Any] = {}
@@ -311,24 +314,18 @@ def dump_workflow_config(
                 str(sec_data) if isinstance(sec_data, Path) else sec_data
             )
 
-    if fmt in ("yaml", "yml"):
-        try:
-            import yaml
-        except ImportError as exc:
-            raise ImportError(
-                "PyYAML is required to write YAML workflow configuration files. "
-                "Please install pyyaml with `pip install pyyaml`."
-            ) from exc
-        with dest.open("w", encoding="utf-8") as f:
-            yaml.safe_dump(export_dict, f, sort_keys=False, default_flow_style=False)
-    elif fmt == "json":
-        with dest.open("w", encoding="utf-8") as f:
-            json.dump(export_dict, f, indent=2)
-    else:
-        raise ValueError(f"Unsupported format {fmt!r}. Expected 'yaml' or 'json'.")
+    try:
+        import yaml
+    except ImportError as exc:
+        raise ImportError(
+            "PyYAML is required to write YAML workflow configuration files. "
+            "Please install pyyaml with `pip install pyyaml`."
+        ) from exc
+    with dest.open("w", encoding="utf-8") as f:
+        yaml.safe_dump(export_dict, f, sort_keys=False, default_flow_style=False)
 
 
-def create_model_configuration(
+def create_configuration(
     filename: str | Path,
     mesh_type: str = "mpas",
     case_index: int = 1,
@@ -338,18 +335,12 @@ def create_model_configuration(
     workspace_input: str | Path | None = None,
     workspace_output: str | Path | None = None,
     region: dict[str, Any] | None = None,
-    fmt: str | None = None,
     **kwargs: Any,
 ) -> dict[str, Any]:
-    """Generate a PyEarthMesh template configuration file in YAML or JSON.
-
-    Supports:
-        - YAML (.yaml / .yml): human-friendly, sectioned format with comments
-        - JSON (.json): programmatic format
-        - Automatic format detection via file extension or fmt parameter
+    """Generate a PyEarthMesh YAML configuration file.
 
     Args:
-        filename (str | Path): Destination configuration file path.
+        filename (str | Path): Destination YAML configuration file path.
         mesh_type (str): Target mesh type (e.g. 'mpas', 'hexagon', 'square', 'latlon', 'tin').
         case_index (int): Case index number.
         date (str | None): Simulation run date (YYYYMMDD). Defaults to today.
@@ -358,7 +349,6 @@ def create_model_configuration(
         workspace_input (str | Path | None): Input workspace directory.
         workspace_output (str | Path | None): Output workspace directory.
         region (dict[str, Any] | None): Region definition dictionary (e.g. bbox).
-        fmt (str | None): Target format ('yaml' or 'json'). Inferred from extension if None.
         **kwargs: Additional section overrides or configuration parameters.
 
     Returns:
@@ -368,13 +358,12 @@ def create_model_configuration(
     from datetime import datetime
 
     dest = Path(filename).expanduser().resolve()
+    if dest.suffix.lower() == ".json":
+        raise ValueError(
+            f"JSON configuration files are no longer supported ({dest}). "
+            "Use a .yaml or .yml extension instead."
+        )
     dest.parent.mkdir(parents=True, exist_ok=True)
-
-    if fmt is None:
-        ext = dest.suffix.lower()
-        fmt = "json" if ext == ".json" else "yaml"
-    else:
-        fmt = fmt.lower()
 
     date_str = date or datetime.now().strftime("%Y%m%d")
     ws_in = str(workspace_input) if workspace_input else ""
@@ -422,18 +411,15 @@ def create_model_configuration(
             if not matched:
                 config_data.setdefault("custom", {})[k] = v
 
-    dump_workflow_config(config_data, dest, fmt=fmt)
+    dump_workflow_config(config_data, dest)
     return config_data
-
-
-create_mesh_template_configuration_file = create_model_configuration
 
 
 # ==============================================================================
 # Workflow factory
 #
 # Each mesh type owns a class in the ``pyearthmesh/config/workflows/`` subpackage.
-# ``create_workflow`` loads the single JSON (if given a path), selects the class
+# ``create_workflow`` loads the single YAML (if given a path), selects the class
 # registered for ``workflow.mesh_type``, and returns an instantiated workflow
 # whose underlying case object has already been built in memory.
 # ==============================================================================
@@ -549,12 +535,12 @@ def compile_workflow(spec_or_config):
 
 
 def create_workflow(config_or_path):
-    """Build the workflow object for a loaded config dict or a YAML/JSON file path.
+    """Build the workflow object for a loaded config dict or a YAML file path.
 
     Args:
         config_or_path (dict | str | Path): Either an already-loaded config
             (as returned by ``load_workflow_config``), a path to a workflow
-            YAML/JSON file, or a directory containing a workflow configuration.
+            YAML file, or a directory containing a workflow configuration.
 
     Returns:
         BaseWorkflow: An instantiated workflow object with its case built.
@@ -574,3 +560,10 @@ def create_workflow(config_or_path):
             f"Available: {', '.join(sorted(_WORKFLOWS))}"
         )
     return _WORKFLOWS[mesh_type](config)
+
+
+def load_configuration(filename: str | Path):
+    """Load a YAML configuration file and return an instantiated workflow object."""
+    if not isinstance(filename, (str, Path)):
+        raise TypeError("filename must be a path string or Path")
+    return create_workflow(filename)

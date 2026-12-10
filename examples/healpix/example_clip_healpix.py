@@ -46,7 +46,9 @@ else:
 
 sFormat_gdal_safe = sFormat_gdal.replace(" ", "_")
 
-sWorkspace_output_base = "/compyfs/liao313/04model/pyearthmesh/"
+sWorkspace_output_base = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data")
+)
 sWorkspace_output = os.path.join(
     sWorkspace_output_base, "healpix", sResoluton, sFormat_gdal_safe, sCase_index
 )
@@ -61,8 +63,8 @@ if not os.path.exists(sWorkspace_coastline_output):
 if iFlag_use_tiles == 1:
     sWorkspace_input = os.path.join(sWorkspace_output, "fixed")
     sWorkspace_output = sWorkspace_coastline_output
-    sFilename_coastline = (
-        "/compyfs/liao313/04model/pyearthmesh/healpix/coastline_buffer.parquet"
+    sFilename_coastline = os.path.join(
+        sWorkspace_output_base, "healpix", "coastline_buffer.parquet"
     )
     extract_land_meshcells_multi_tile(
         sWorkspace_input,

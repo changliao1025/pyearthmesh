@@ -87,10 +87,10 @@ healpix_config = manager.get_default_config("healpix")
 
 ```python
 # Load configuration from file
-config = ConfigManager.load_config("config.json")
+config = ConfigManager.load_config("config.yaml")
 
 # Save configuration to file
-ConfigManager.save_config(config, "output_config.json")
+ConfigManager.save_config(config, "output_config.yaml")
 ```
 
 ### Configuration Validation
@@ -225,7 +225,7 @@ native_config = compile_workflow({
 })
 
 # 2. Or create and execute a workflow directly from a workflow configuration file
-workflow = create_workflow("workflow_config.json")
+workflow = create_workflow("workflow_config.yaml")
 workflow.setup()
 mesh = workflow.run()
 ```

@@ -13,8 +13,11 @@ from pyearthmesh.utility.convert_mesh_formats import convert_from_zarr, convert_
 from pyearthmesh.utility.zarr_io import read_mesh_from_zarr
 
 # Configuration
-sWorkspace_input = "/compyfs/liao313/04model/pyearthmesh/isea3h/10km"
-sWorkspace_output = "/compyfs/liao313/04model/pyearthmesh/isea3h/10km/zarr_test"
+sWorkspace_data = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data")
+)
+sWorkspace_input = os.path.join(sWorkspace_data, "isea3h", "10km")
+sWorkspace_output = os.path.join(sWorkspace_input, "zarr_test")
 
 os.makedirs(sWorkspace_output, exist_ok=True)
 

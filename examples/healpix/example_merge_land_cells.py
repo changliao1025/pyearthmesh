@@ -31,7 +31,9 @@ else:
 
 sFormat_gdal_safe = sFormat_gdal.replace(" ", "_")
 
-sWorkspace_output_base = "/compyfs/liao313/04model/pyearthmesh/"
+sWorkspace_output_base = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data")
+)
 sWorkspace_output = os.path.join(
     sWorkspace_output_base, "healpix", sResoluton, sFormat_gdal_safe, sCase_index
 )

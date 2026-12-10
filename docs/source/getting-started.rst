@@ -53,7 +53,7 @@ Quickstart: Two-Tier Workflow System
 ====================================
 
 PyEarthMesh uses a **two-tier architecture**:
-1. You describe the domain intent (region, resolution in km, features) in a single JSON or Python dict.
+1. You describe the domain intent (region, resolution in km, features) in a single YAML file or Python dict.
 2. The compiler translates your intent into backend-native generator configurations.
 
 Basic Workflow Example
@@ -65,7 +65,7 @@ Basic Workflow Example
     from pyearthmesh.config.config_manager import create_workflow
 
     # 1. Load configuration and build workflow
-    workflow = create_workflow("workflow_config.json")
+    workflow = create_workflow("workflow_config.yaml")
 
     # 2. Prepare workspace
     workflow.setup()

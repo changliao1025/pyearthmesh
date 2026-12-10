@@ -35,6 +35,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+buffer = [
+    "pyearthbuffer",
+]
 viz = [
     "pyearthviz>=0.1.1",
 ]
@@ -54,7 +57,7 @@ docs = [
     "myst-parser>=1.0",
 ]
 all = [
-    "pyearthmesh[viz,viz3d,dev,docs]",
+    "pyearthmesh[buffer,viz,viz3d,dev,docs]",
 ]
 
 [project.urls]

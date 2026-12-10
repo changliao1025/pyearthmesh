@@ -1,4 +1,8 @@
+
+
 ### PyEarthMesh
+
+<img src="docs/source/_static/pyearthmesh_logo.png" alt="PyEarthMesh Logo" width="480" align="right">
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24646121.svg)](https://doi.org/10.5281/zenodo.24646121)
 [![License](https://img.shields.io/badge/license-BSD%203--Clause-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
@@ -10,11 +14,6 @@
 [![Conda Downloads](https://anaconda.org/conda-forge/pyearthmesh/badges/downloads.svg)](https://anaconda.org/conda-forge/pyearthmesh)
 
 PyEarthMesh is a lightweight mesh generation and manipulation package for Earth science applications.
-
-Every hiker/camper would love to have a leatherman pocket knife around because it is lightweight, versatile and reliable, sometimes life saving.
-
-This is why I developed PyEarth, a lightweight Python package to support various Earth science tasks.
-I use it in my daily work, and nearly all my research papers use it in some way.
 
 **Note:** PyEarth has been restructured and is now part of the **PyEarthSuite** ecosystem. To keep each package lightweight and focused, PyEarth has been split into several specialized packages:
 

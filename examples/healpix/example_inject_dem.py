@@ -32,7 +32,9 @@ else:
 sFormat_gdal_safe = sFormat_gdal.replace(" ", "_")
 
 
-sWorkspace_output_base = "/compyfs/liao313/04model/pyearthmesh/"
+sWorkspace_output_base = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data")
+)
 sWorkspace_output = os.path.join(
     sWorkspace_output_base, "healpix", sResoluton, sFormat_gdal_safe, sCase_index
 )
@@ -43,11 +45,11 @@ sFilename_mesh_png = os.path.join(sWorkspace_output, "mesh.png")
 sFilename_variable_png = os.path.join(sWorkspace_output, "dem.png")
 sFilename_variable_animation = os.path.join(sWorkspace_output, "dem.mp4")
 
-sFilename_hydroshed_dem = (
-    "/compyfs/liao313/00raw/hydrology/hydrosheds/hydrosheds/hyd_glo_dem_15s.tif"
+sFilename_hydroshed_dem = os.path.join(
+    sWorkspace_output_base, "raw", "hydrology", "hydrosheds", "hyd_glo_dem_15s.tif"
 )
 
-sFolder_gebco = "/compyfs/liao313/00raw/dem/global/"
+sFolder_gebco = os.path.join(sWorkspace_output_base, "raw", "dem", "global")
 
 
 def main():

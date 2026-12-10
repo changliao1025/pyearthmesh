@@ -14,7 +14,7 @@ An **MPAS mesh** is a spherical centroidal Voronoi tessellation (SCVT) where gri
 
 ```mermaid
 flowchart TD
-    A["workflow_config.json / Python API"] --> B["compile_workflow()"]
+    A["workflow_config.yaml / Python API"] --> B["compile_workflow()"]
     B --> C["MPASWorkflow / MPASCase"]
     C --> D["Prepare Feature Densities (Rivers, Coastlines, Lakes)"]
     D --> E["JIGSAW (Delaunay Triangulation on Sphere)"]
@@ -53,54 +53,51 @@ pip install pyearth pyearthmesh
 
 ## 3. Method 1: Modern Configuration-Driven Workflow (Recommended)
 
-The recommended way to generate an MPAS mesh is using a single, human-readable JSON configuration file (`workflow_config.json`).
+The recommended way to generate an MPAS mesh is using a single, human-readable YAML configuration file (`workflow_config.yaml`).
 
-### Step 1: Create `workflow_config.json`
+### Step 1: Create `workflow_config.yaml`
 
-Create a file named `workflow_config.json` specifying your domain, resolutions, and feature inputs:
+Create a file named `workflow_config.yaml` specifying your domain, resolutions, and feature inputs:
 
-```json
-{
-  "workflow": {
-    "mesh_type": "mpas",
-    "case_index": 1,
-    "model": "jigsaw",
-    "debug": true,
-    "run_on_hpc": false
-  },
-  "resolutions": {
-    "ocean_km": 100.0,
-    "land_km": 50.0,
-    "river_network_km": 5.0,
-    "coastline_km": 10.0,
-    "lake_boundary_km": 5.0,
-    "watershed_boundary_km": 5.0
-  },
-  "paths": {
-    "region_geometry": "data/region.geojson",
-    "output_workspace": "./output/mpas_run",
-    "river_network_raster": "data/river_networks.tif",
-    "lake_boundary_vector": "data/lake_boundary.geojson",
-    "coastline_raster": "data/coastline_mask.tif"
-  },
-  "jigsaw": {
-    "standalone": true,
-    "create_directory": true,
-    "hours": 3,
-    "slurm": "slurm",
-    "ncolumn_space": 3600,
-    "nrow_space": 1800,
-    "iFlag_geom": true,
-    "iFlag_spac": true,
-    "iFlag_spac_ocean": true,
-    "iFlag_spac_land": true,
-    "iFlag_geom_river_network": true,
-    "iFlag_spac_river_network": true,
-    "iFlag_geom_lake_boundary": true,
-    "iFlag_spac_lake_boundary": true,
-    "iFlag_spac_coastline": true
-  }
-}
+```yaml
+workflow:
+  mesh_type: mpas
+  case_index: 1
+  model: jigsaw
+  debug: true
+  run_on_hpc: false
+
+resolutions:
+  ocean_km: 100.0
+  land_km: 50.0
+  river_network_km: 5.0
+  coastline_km: 10.0
+  lake_boundary_km: 5.0
+  watershed_boundary_km: 5.0
+
+paths:
+  region_geometry: data/region.geojson
+  output_workspace: ./output/mpas_run
+  river_network_raster: data/river_networks.tif
+  lake_boundary_vector: data/lake_boundary.geojson
+  coastline_raster: data/coastline_mask.tif
+
+jigsaw:
+  standalone: true
+  create_directory: true
+  hours: 3
+  slurm: slurm
+  ncolumn_space: 3600
+  nrow_space: 1800
+  iFlag_geom: true
+  iFlag_spac: true
+  iFlag_spac_ocean: true
+  iFlag_spac_land: true
+  iFlag_geom_river_network: true
+  iFlag_spac_river_network: true
+  iFlag_geom_lake_boundary: true
+  iFlag_spac_lake_boundary: true
+  iFlag_spac_coastline: true
 ```
 
 ### Configuration Sections Explained
@@ -133,7 +130,7 @@ from pyearthmesh.config.config_manager import create_workflow
 
 def main():
     # 1. Load configuration and initialize workflow
-    config_path = Path("workflow_config.json")
+    config_path = Path("workflow_config.yaml")
     workflow = create_workflow(config_path)
 
     print(f"Output directory: {workflow.output_workspace}")
@@ -170,7 +167,7 @@ python run_mesh.py
 
 ## 4. Method 2: Programmatic In-Memory Compilation
 
-If you want to generate meshes dynamically without saving a JSON file first, you can compile configuration dictionaries in Python directly:
+If you want to generate meshes dynamically without saving a YAML file first, you can compile configuration dictionaries in Python directly:
 
 ```python
 from pyearthmesh.config.config_manager import create_workflow
@@ -265,17 +262,16 @@ gdf.boundary.plot()
 
 For high-resolution regional or global meshes, mesh generation can take significant CPU memory and runtime.
 
-Set `"run_on_hpc": true` in `workflow_config.json`:
+Set `run_on_hpc: true` in `workflow_config.yaml`:
 
-```json
-"workflow": {
-  "mesh_type": "mpas",
-  "run_on_hpc": true
-},
-"jigsaw": {
-  "hours": 8,
-  "slurm": "slurm_partition_name"
-}
+```yaml
+workflow:
+  mesh_type: mpas
+  run_on_hpc: true
+
+jigsaw:
+  hours: 8
+  slurm: slurm_partition_name
 ```
 
 Running `workflow.create_hpc_job()` will generate:
