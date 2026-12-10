@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/source/_static/pyearthmesh_logo.png" alt="PyEarthMesh Logo" width="480" />
+</p>
+
 ### PyEarthMesh
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24646121.svg)](https://doi.org/10.5281/zenodo.24646121)
