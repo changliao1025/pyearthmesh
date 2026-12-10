@@ -120,9 +120,7 @@ def create_coastline_buffer(
     )
 
     try:
-        from pyearthbuffer.utility.create_gcs_buffer_zone import (
-            create_buffer_zone_polygon_file,
-        )
+        from pyearthbuffer import gcsbuffer_file
     except ModuleNotFoundError as exc:
         if exc.name != "pyearthbuffer":
             raise
@@ -164,21 +162,13 @@ def create_coastline_buffer(
             dTolerance_simplify=dTolerance_simplify_in,
         )
 
-    create_buffer_zone_polygon_file(
+    n_buffered = gcsbuffer_file(
         sFilename_coastline,
         sFilename_out,
-        dThreshold_area_island,
         dDistance_buffer_meter,
-        iFlag_simplify=iFlag_simplify_in,
-        verbose=iFlag_verbose_in,
+        dissolve=bool(iFlag_simplify_in),
+        min_area=dThreshold_area_island,
+        verbose=bool(iFlag_verbose_in),
     )
-
-    n_buffered = 0
-    pDs = ogr.Open(sFilename_out, 0)
-    if pDs is not None:
-        pLayer = pDs.GetLayer()
-        if pLayer is not None:
-            n_buffered = pLayer.GetFeatureCount()
-        pDs = None
 
     return n_buffered

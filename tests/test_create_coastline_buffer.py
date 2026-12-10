@@ -48,13 +48,9 @@ def _make_pyearth_modules(mock_ne, mock_remove):
 
 def _make_pyearthbuffer_modules(mock_buffer):
     pkg_mod = types.ModuleType("pyearthbuffer")
-    util_mod = types.ModuleType("pyearthbuffer.utility")
-    buf_mod = types.ModuleType("pyearthbuffer.utility.create_gcs_buffer_zone")
-    buf_mod.create_buffer_zone_polygon_file = mock_buffer
+    pkg_mod.gcsbuffer_file = mock_buffer
     return {
         "pyearthbuffer": pkg_mod,
-        "pyearthbuffer.utility": util_mod,
-        "pyearthbuffer.utility.create_gcs_buffer_zone": buf_mod,
     }
 
 
@@ -76,8 +72,6 @@ class TestCreateCoastlineBuffer(unittest.TestCase):
         mock_remove = MagicMock()
         modules = _make_pyearth_modules(mock_ne, mock_remove)
         modules["pyearthbuffer"] = None
-        modules["pyearthbuffer.utility"] = None
-        modules["pyearthbuffer.utility.create_gcs_buffer_zone"] = None
 
         output_file = str(self.workspace / "coastline_buffer.parquet")
         with patch.dict(sys.modules, modules):
@@ -92,22 +86,14 @@ class TestCreateCoastlineBuffer(unittest.TestCase):
     def test_create_coastline_buffer_without_extra_prep(self):
         mock_ne = MagicMock()
         mock_remove = MagicMock()
-        mock_buffer = MagicMock()
+        mock_buffer = MagicMock(return_value=8)
         modules = {
             **_make_pyearth_modules(mock_ne, mock_remove),
             **_make_pyearthbuffer_modules(mock_buffer),
         }
         output_file = str(self.workspace / "coastline_buffer.parquet")
 
-        with patch.dict(sys.modules, modules), patch.object(
-            coastline_mod.ogr, "Open"
-        ) as mock_open:
-            mock_ds = MagicMock()
-            mock_layer = MagicMock()
-            mock_layer.GetFeatureCount.return_value = 8
-            mock_ds.GetLayer.return_value = mock_layer
-            mock_open.return_value = mock_ds
-
+        with patch.dict(sys.modules, modules):
             result = coastline_mod.create_coastline_buffer(
                 dThreshold_area_island=1000.0,
                 dDistance_buffer_meter=5000.0,
@@ -132,16 +118,16 @@ class TestCreateCoastlineBuffer(unittest.TestCase):
         mock_buffer.assert_called_once_with(
             expected_wo,
             output_file,
-            1000.0,
             5000.0,
-            iFlag_simplify=1,
-            verbose=0,
+            dissolve=True,
+            min_area=1000.0,
+            verbose=False,
         )
 
     def test_create_coastline_buffer_with_antarctic_filter_and_simplify(self):
         mock_ne = MagicMock()
         mock_remove = MagicMock()
-        mock_buffer = MagicMock()
+        mock_buffer = MagicMock(return_value=5)
         modules = {
             **_make_pyearth_modules(mock_ne, mock_remove),
             **_make_pyearthbuffer_modules(mock_buffer),
@@ -156,13 +142,7 @@ class TestCreateCoastlineBuffer(unittest.TestCase):
 
         with patch.dict(sys.modules, modules), patch.object(
             coastline_mod, "_prepare_coastline_vector", return_value=expected_prepared
-        ) as mock_prepare, patch.object(coastline_mod.ogr, "Open") as mock_open:
-            mock_ds = MagicMock()
-            mock_layer = MagicMock()
-            mock_layer.GetFeatureCount.return_value = 5
-            mock_ds.GetLayer.return_value = mock_layer
-            mock_open.return_value = mock_ds
-
+        ) as mock_prepare:
             result = coastline_mod.create_coastline_buffer(
                 dThreshold_area_island=1000.0,
                 dDistance_buffer_meter=5000.0,
@@ -186,10 +166,10 @@ class TestCreateCoastlineBuffer(unittest.TestCase):
         mock_buffer.assert_called_once_with(
             expected_prepared,
             output_file,
-            1000.0,
             5000.0,
-            iFlag_simplify=1,
-            verbose=1,
+            dissolve=True,
+            min_area=1000.0,
+            verbose=True,
         )
 
 
