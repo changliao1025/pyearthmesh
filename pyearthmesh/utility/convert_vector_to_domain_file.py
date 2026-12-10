@@ -74,19 +74,6 @@ def convert_vector_to_domain_file(
             print("Polygon will be skipped: feature index: " + str(i))
             continue
 
-        # read the attribute of the feature, including cell id and center lon lat
-        # if not pFeature.GetFieldIndex('cellid') >= 0:
-        #    print('Warning: cellid field not found, skip feature index: '+str(i))
-        #    continue
-        # if not pFeature.GetFieldIndex('lon') >= 0:
-        #    print('Warning: lon field not found, skip feature index: '+str(i))
-        #    continue
-        # if not pFeature.GetFieldIndex('lat') >= 0:
-        #    print('Warning: lat field not found, skip feature index: '+str(i))
-        #    continue
-        # if not pFeature.GetFieldIndex('area') >= 0:
-        #    print('Warning: area field not found, skip feature index: '+str(i))
-        #    continue
         cell_id = pFeature.GetField("cellid")
         dLon_center = pFeature.GetField("lon")
         dLat_center = pFeature.GetField("lat")
