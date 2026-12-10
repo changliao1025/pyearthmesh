@@ -26,7 +26,9 @@ sFormat_gdal = "ESRI Shapefile"  # for testing shapefile output, which has limit
 sExtension_mesh = get_extension_from_vector_format(sFormat_gdal)
 
 sResoluton = str(int(dResolution_meter / 1000)) + "km"
-sWorkspace_output_base = "/compyfs/liao313/04model/pyearthmesh/"
+sWorkspace_output_base = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data")
+)
 # Replace spaces with underscores in format name for directory path to avoid path issues
 sFormat_gdal_safe = sFormat_gdal.replace(" ", "_")
 sWorkspace_output = os.path.join(

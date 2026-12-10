@@ -1,13 +1,23 @@
+import os
+
 from pyearthmesh.utility.convert_vector_to_domain_file import (
     convert_vector_to_domain_file,
 )
 
-# sFilename_vector_in = "/compyfs/liao313/04model/pyearthmesh/healpix/1km/Parquet/02/landoceanmask/merged_land_cells.parquet"
-# sFilename_netcdf_out = "/compyfs/liao313/04model/pyearthmesh/healpix/1km/Parquet/02/landoceanmask/land_domain_file_healpix_1km.nc"
+sWorkspace_data = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data")
+)
+sWorkspace_landocean = os.path.join(
+    sWorkspace_data, "healpix", "10km", "Parquet", "02", "landoceanmask"
+)
 
-sFilename_vector_in = "/compyfs/liao313/04model/pyearthmesh/healpix/10km/Parquet/02/landoceanmask/merged_land_cells.parquet"
-sFilename_netcdf_out = "/compyfs/liao313/04model/pyearthmesh/healpix/10km/Parquet/02/landoceanmask/land_domain_file_healpix_10km.nc"
-sFilename_scripgrid_out = "/compyfs/liao313/04model/pyearthmesh/healpix/10km/Parquet/02/landoceanmask/scrip_grid_healpix_10km.nc"
+sFilename_vector_in = os.path.join(sWorkspace_landocean, "merged_land_cells.parquet")
+sFilename_netcdf_out = os.path.join(
+    sWorkspace_landocean, "land_domain_file_healpix_10km.nc"
+)
+sFilename_scripgrid_out = os.path.join(
+    sWorkspace_landocean, "scrip_grid_healpix_10km.nc"
+)
 
 convert_vector_to_domain_file(
     sFilename_vector_in,

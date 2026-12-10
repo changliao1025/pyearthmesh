@@ -31,7 +31,9 @@ else:
 sFormat_gdal_safe = sFormat_gdal.replace(" ", "_")
 
 
-sWorkspace_output_base = "/compyfs/liao313/04model/pyearthmesh/"
+sWorkspace_output_base = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data")
+)
 sWorkspace_output = os.path.join(
     sWorkspace_output_base, "healpix", sResoluton, sFormat_gdal_safe, sCase_index
 )
@@ -95,8 +97,11 @@ def main():
         sFilename_source_mesh  # use the L10-100 test mesh
     )
     aFilename_source_raster = []
-    sFilename_dem0 = (
-        "/compyfs/liao313/00raw/nlcd/Annual_NLCD_LndCov_2023_CU_C1V0_wgs84.tif"
+    sFilename_dem0 = os.path.join(
+        sWorkspace_output_base,
+        "raw",
+        "nlcd",
+        "Annual_NLCD_LndCov_2023_CU_C1V0_wgs84.tif",
     )
     aFilename_source_raster.append(sFilename_dem0)  # global dem from gebco
     aConfig["aFilename_source_raster"] = aFilename_source_raster

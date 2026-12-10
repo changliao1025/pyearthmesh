@@ -11,7 +11,9 @@ from pyearthmesh.utility.mesh_utility import check_mesh_quality
 
 dResolution_meter = 1000  # 10 km
 sResoluton = str(int(dResolution_meter / 1000)) + "km"
-sWorkspace_output_base = "/compyfs/liao313/04model/pyearthmesh/"
+sWorkspace_output_base = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "data")
+)
 sWorkspace_output = os.path.join(sWorkspace_output_base, "isea3h", sResoluton)
 if not os.path.exists(sWorkspace_output):
     os.makedirs(sWorkspace_output)

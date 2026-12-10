@@ -8,7 +8,8 @@ dDistance_buffer_meter = 10000  # 5 km
 sResolution_buffer = str(int(dDistance_buffer_meter / 1000)) + "km"
 
 sResolution_nature_earth_coastline = "10m"
-sWorkspace_out = "/compyfs/liao313/04model/pyearthmesh/healpix/"
+sWorkspace_data = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data"))
+sWorkspace_out = os.path.join(sWorkspace_data, "healpix")
 if not os.path.exists(sWorkspace_out):
     os.makedirs(sWorkspace_out)
 
