@@ -17,12 +17,14 @@ from pyearth.toolbox.management.vector.remove_small_polygon import remove_small_
 from pyearthmesh.meshes.structured.dggs.healpix.create_rhealpix_mesh import (
     create_rhealpix_mesh,
 )
-from pyearthmesh.utility.create_coastline_buffer import create_coastline_buffer
-from pyearthmesh.utility.extract_land_meshcells import (
+from pyearthmesh.utility.coastline.create_coastline_buffer import (
+    create_coastline_buffer,
+)
+from pyearthmesh.utility.coastline.extract_land_meshcells import (
     extract_land_meshcells,
     extract_land_meshcells_multi_tile,
 )
-from pyearthmesh.utility.mesh_utility import check_mesh_quality
+from pyearthmesh.utility.geometry.mesh_utility import check_mesh_quality
 
 dResolution_meter = 1000  # 1 km
 sResoluton = str(int(dResolution_meter / 1000)) + "km"

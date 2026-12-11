@@ -52,7 +52,7 @@ class ISEACase(BaseCase):
                 sFilename_mesh_full, sFilename_parquet, use_ogr2ogr=True
             )
             if self.config.get("check_mesh_quality"):
-                from pyearthmesh.utility.mesh_utility import check_mesh_quality
+                from pyearthmesh.utility.geometry.mesh_utility import check_mesh_quality
 
                 check_mesh_quality(sFilename_parquet)
 

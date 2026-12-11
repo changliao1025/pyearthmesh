@@ -18,7 +18,7 @@ except ModuleNotFoundError:
     sys.modules.setdefault("osgeo", _osgeo_mod)
     sys.modules.setdefault("osgeo.ogr", _ogr_mod)
 
-import pyearthmesh.utility.create_coastline_buffer as coastline_mod
+import pyearthmesh.utility.coastline.create_coastline_buffer as coastline_mod
 
 
 def _make_pyearth_modules(mock_ne, mock_remove):

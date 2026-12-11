@@ -17,7 +17,7 @@ try:
     import jigsawpy
 except ImportError:
     jigsawpy = None
-from pyearth.gis.gdal.read.raster.gdal_read_geotiff_file import gdal_read_geotiff_file
+from pyearth.gis.gdal.read.raster.gdal_read_raster_file import gdal_read_raster_file
 
 from pyearthmesh.meshes.unstructured.jigsaw.inpoly2 import inpoly2
 from pyearthmesh.meshes.unstructured.jigsaw.loadgeo import loadgeo
@@ -567,7 +567,7 @@ def run_jigsaw(
             if not os.path.exists(sFilename_river_network_raster):
                 pass
             else:
-                dummy = gdal_read_geotiff_file(sFilename_river_network_raster)
+                dummy = gdal_read_raster_file(sFilename_river_network_raster)
             aData_river_network = dummy["dataOut"]
             dOriginX = dummy["originX"]
             dOriginY = dummy["originY"]
@@ -599,7 +599,7 @@ def run_jigsaw(
                 else:
                     # check spatial reference, reproject if needed
                     # sProjection =
-                    dummy = gdal_read_geotiff_file(
+                    dummy = gdal_read_raster_file(
                         sFilename_coastline_raster
                     )  # 1km, 30/3600.0
                 aLand_ocean_mask = dummy["dataOut"]
@@ -629,7 +629,7 @@ def run_jigsaw(
                 else:
                     # check spatial reference, reproject if needed
                     # sProjection =
-                    dummy = gdal_read_geotiff_file(
+                    dummy = gdal_read_raster_file(
                         sFilename_coastline_raster
                     )  # 1km, 30/3600.0
                 aLand_ocean_mask = dummy["dataOut"]
@@ -678,7 +678,7 @@ def run_jigsaw(
                 else:
                     # check spatial reference, reproject if needed
                     # sProjection =
-                    dummy = gdal_read_geotiff_file(
+                    dummy = gdal_read_raster_file(
                         sFilename_coastline_raster
                     )  # 1km, 30/3600.0
                 aLand_ocean_mask = dummy["dataOut"]
@@ -765,7 +765,7 @@ def run_jigsaw(
             if not os.path.exists(sFilename_dam_raster):
                 pass
             else:
-                dummy = gdal_read_geotiff_file(sFilename_dam_raster)
+                dummy = gdal_read_raster_file(sFilename_dam_raster)
             aData = dummy["dataOut"]
             dOriginX = dummy["originX"]
             dOriginY = dummy["originY"]
@@ -791,7 +791,7 @@ def run_jigsaw(
             if not os.path.exists(sFilename_city_raster):
                 pass
             else:
-                dummy = gdal_read_geotiff_file(sFilename_city_raster)
+                dummy = gdal_read_raster_file(sFilename_city_raster)
             aData = dummy["dataOut"]
             dOriginX = dummy["originX"]
             dOriginY = dummy["originY"]
@@ -828,7 +828,7 @@ def run_jigsaw(
             if not os.path.exists(sFilename_watershed_boundary_raster):
                 pass
             else:
-                dummy = gdal_read_geotiff_file(sFilename_watershed_boundary_raster)
+                dummy = gdal_read_raster_file(sFilename_watershed_boundary_raster)
             aData = dummy["dataOut"]
             dOriginX = dummy["originX"]
             dOriginY = dummy["originY"]
@@ -857,7 +857,7 @@ def run_jigsaw(
             if not os.path.exists(sFilename_lake_boundary_raster):
                 pass
             else:
-                dummy = gdal_read_geotiff_file(sFilename_lake_boundary_raster)
+                dummy = gdal_read_raster_file(sFilename_lake_boundary_raster)
             aData = dummy["dataOut"]
             dOriginX = dummy["originX"]
             dOriginY = dummy["originY"]

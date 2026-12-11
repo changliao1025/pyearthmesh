@@ -17,7 +17,7 @@ from pyearth.gis.location.get_geometry_coordinates import get_geometry_coordinat
 from pyearthmesh.classes.edge import pyedge
 from pyearthmesh.classes.meshcell import pymeshcell
 from pyearthmesh.classes.vertex import pyvertex
-from pyearthmesh.utility.zarr_io import (
+from pyearthmesh.utility.conversion.zarr_io import (
     ZarrMeshReader,
     ZarrMeshWriter,
     check_zarr_available,

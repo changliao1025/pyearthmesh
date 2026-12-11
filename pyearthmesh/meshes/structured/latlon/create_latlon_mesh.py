@@ -13,7 +13,9 @@ import numpy as np
 from osgeo import ogr, osr
 from pyearth.gis.gdal.gdal_vector_format_support import get_vector_driver_from_filename
 
-from pyearthmesh.utility.convert_coordinates import convert_gcs_coordinates_to_meshcell
+from pyearthmesh.utility.conversion.convert_coordinates import (
+    convert_gcs_coordinates_to_meshcell,
+)
 
 # Constants
 DEFAULT_EPSG_CODE = 4326  # WGS84 lat/lon

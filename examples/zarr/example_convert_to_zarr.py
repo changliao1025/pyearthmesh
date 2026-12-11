@@ -9,8 +9,11 @@ This example demonstrates how to:
 
 import os
 
-from pyearthmesh.utility.convert_mesh_formats import convert_from_zarr, convert_to_zarr
-from pyearthmesh.utility.zarr_io import read_mesh_from_zarr
+from pyearthmesh.utility.conversion.convert_mesh_formats import (
+    convert_from_zarr,
+    convert_to_zarr,
+)
+from pyearthmesh.utility.conversion.zarr_io import read_mesh_from_zarr
 
 # Configuration
 sWorkspace_data = os.path.abspath(

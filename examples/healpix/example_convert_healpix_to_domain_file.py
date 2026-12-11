@@ -1,6 +1,6 @@
 import os
 
-from pyearthmesh.utility.convert_vector_to_domain_file import (
+from pyearthmesh.utility.conversion.convert_vector_to_domain_file import (
     convert_vector_to_domain_file,
 )
 

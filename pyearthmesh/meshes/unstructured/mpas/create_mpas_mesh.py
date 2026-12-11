@@ -9,7 +9,9 @@ from pyearth.gis.idl_handler import (
     _split_international_date_line_polygon as split_international_date_line_polygon_coordinates,
 )
 
-from pyearthmesh.utility.convert_attributes import convert_gcs_attributes_to_meshcell
+from pyearthmesh.utility.conversion.convert_attributes import (
+    convert_gcs_attributes_to_meshcell,
+)
 from pyearthmesh.utility.potentiometric.calculate_potentiometric import (
     calculate_potentiometric,
 )

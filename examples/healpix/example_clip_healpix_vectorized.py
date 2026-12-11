@@ -2,7 +2,7 @@ import os
 
 from pyearth.gis.gdal.gdal_vector_format_support import get_vector_format_from_extension
 
-from pyearthmesh.utility.extract_land_meshcells_vectorized import (
+from pyearthmesh.utility.coastline.extract_land_meshcells_vectorized import (
     extract_land_meshcells_vectorized,
 )
 

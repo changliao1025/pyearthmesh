@@ -6,8 +6,8 @@ from pyearth.toolbox.data.ocean.define_land_ocean_mask import (
 )
 from pyearth.toolbox.management.vector.remove_small_polygon import remove_small_polygon
 
-from pyearthmesh.utility.extract_land_meshcells import extract_land_meshcells
-from pyearthmesh.utility.mesh_utility import check_mesh_quality
+from pyearthmesh.utility.coastline.extract_land_meshcells import extract_land_meshcells
+from pyearthmesh.utility.geometry.mesh_utility import check_mesh_quality
 
 dResolution_meter = 1000  # 10 km
 sResoluton = str(int(dResolution_meter / 1000)) + "km"

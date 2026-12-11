@@ -3,7 +3,7 @@ import pytest
 
 from pyearthmesh.classes.meshcell import pymeshcell
 from pyearthmesh.classes.mpas import pympas
-from pyearthmesh.utility.convert_attributes import (
+from pyearthmesh.utility.conversion.convert_attributes import (
     convert_gcs_attributes_to_cell,
     convert_gcs_attributes_to_meshcell,
 )

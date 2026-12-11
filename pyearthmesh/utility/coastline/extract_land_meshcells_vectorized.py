@@ -4,9 +4,6 @@ from concurrent.futures import ProcessPoolExecutor
 
 import geopandas as gpd
 import numpy as np
-import pandas as pd
-from retired import mesh
-from shapely.geometry import Point
 from shapely.strtree import STRtree
 
 

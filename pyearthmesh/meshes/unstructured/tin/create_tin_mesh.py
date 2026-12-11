@@ -7,7 +7,9 @@ from pyearth.gis.location.convert_between_longitude_latitude_and_sphere_3d impor
     convert_sphere_3d_to_longitude_latitude,
 )
 
-from pyearthmesh.utility.convert_coordinates import convert_gcs_coordinates_to_meshcell
+from pyearthmesh.utility.conversion.convert_coordinates import (
+    convert_gcs_coordinates_to_meshcell,
+)
 
 
 def update_vertices_on_cell(nCell, nVertex, cellsOnVertex):

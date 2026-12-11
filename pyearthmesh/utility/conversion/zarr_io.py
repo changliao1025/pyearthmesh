@@ -27,7 +27,7 @@ import logging
 from pyearthmesh.classes.edge import pyedge
 from pyearthmesh.classes.meshcell import pymeshcell
 from pyearthmesh.classes.vertex import pyvertex
-from pyearthmesh.utility.zarr_config import (
+from pyearthmesh.utility.conversion.zarr_config import (
     ZARR_DEFAULTS,
     get_chunk_size_recommendation,
     get_compression_profile,

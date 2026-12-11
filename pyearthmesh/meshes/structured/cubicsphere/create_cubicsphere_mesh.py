@@ -11,7 +11,9 @@ from pyearth.gis.gdal.gdal_vector_format_support import (  # future support for 
     get_vector_driver_from_filename,
 )
 
-from pyearthmesh.utility.convert_coordinates import convert_gcs_coordinates_to_meshcell
+from pyearthmesh.utility.conversion.convert_coordinates import (
+    convert_gcs_coordinates_to_meshcell,
+)
 
 slash = os.sep
 

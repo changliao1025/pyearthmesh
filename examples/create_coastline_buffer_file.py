@@ -1,6 +1,8 @@
 import os
 
-from pyearthmesh.utility.create_coastline_buffer import create_coastline_buffer
+from pyearthmesh.utility.coastline.create_coastline_buffer import (
+    create_coastline_buffer,
+)
 
 dThreshold_area_island = 1000 * 1000 * 10  # 50 km2
 dDistance_buffer_meter = 10000  # 5 km

@@ -14,7 +14,9 @@ from pyearth.gis.gdal.gdal_vector_format_support import get_vector_driver_from_f
 from pyearth.gis.location.get_geometry_coordinates import get_geometry_coordinates
 from pyearth.system.define_global_variables import earth_radius
 
-from pyearthmesh.utility.convert_coordinates import convert_gcs_coordinates_to_meshcell
+from pyearthmesh.utility.conversion.convert_coordinates import (
+    convert_gcs_coordinates_to_meshcell,
+)
 
 try:
     from dggal import *

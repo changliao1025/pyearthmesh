@@ -14,7 +14,7 @@ from pyearthmesh.meshes.structured.dggs.dggrid.create_dggrid_mesh import (
     dggrid_find_resolution_by_index,
     dggrid_get_total_number_of_cells,
 )
-from pyearthmesh.utility.mesh_utility import check_mesh_quality
+from pyearthmesh.utility.geometry.mesh_utility import check_mesh_quality
 
 iFlag_create_mesh = 1
 iFlag_use_tiles = 1

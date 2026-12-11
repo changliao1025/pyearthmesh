@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 from pyearth.toolbox.conversion.convert_vector_format import convert_vector_format
 
-from pyearthmesh.utility.mesh_utility import check_mesh_quality
+from pyearthmesh.utility.geometry.mesh_utility import check_mesh_quality
 
 
 def _check_single_mesh_quality(task):
