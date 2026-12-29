@@ -138,6 +138,19 @@ class MeshCase(BaseCase):
                 return str(val)
         return ""
 
+    @property
+    def watershed_boundary_vector(self) -> str:
+        """Watershed boundary vector path from ``config`` or nested ``aConfig_jigsaw``."""
+        val = self.config.get("sFilename_watershed_boundary_vector")
+        if val:
+            return str(val)
+        jigsaw_cfg = self.config.get("aConfig_jigsaw")
+        if isinstance(jigsaw_cfg, dict):
+            val = jigsaw_cfg.get("sFilename_watershed_boundary_vector")
+            if val:
+                return str(val)
+        return ""
+
     def check_parameters(self, strict: bool = False) -> dict[str, list[str]]:
         """Validate mesh, boundary, coastline, projection, and backend parameters."""
         if not self.config.get("pProjection_model"):
