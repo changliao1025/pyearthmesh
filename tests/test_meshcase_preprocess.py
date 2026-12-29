@@ -226,7 +226,7 @@ class TestMeshCasePreprocessDispatch(unittest.TestCase):
         )
         prep = compiled["aConfig_preprocessing"]
         self.assertEqual(prep["min_edge_length_river_network"], 6000.0)
-        self.assertEqual(prep["min_edge_length_coastline"], 9000.0)
+        self.assertEqual(prep["min_edge_length_coastline"], 12000.0)
         self.assertEqual(prep["min_edge_length_watershed_boundary"], 7000.0)
         self.assertEqual(prep["min_edge_length_lake_boundary"], 2500.0)
 

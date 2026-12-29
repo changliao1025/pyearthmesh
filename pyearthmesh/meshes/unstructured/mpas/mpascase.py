@@ -281,7 +281,9 @@ class mpascase(MeshCase):
             if result.get("coastline_vector"):
                 self.sFilename_land_ocean_mask = result["coastline_vector"]
 
-        if self.iFlag_mesh_boundary == 1 or self.iFlag_land_ocean_mask == 1:
+        if self.iFlag_mesh_boundary == 1 or (
+            not self.is_reusing_mpas_mesh and self.iFlag_land_ocean_mask == 1
+        ):
             boundary_result = self.preprocess_boundaries(
                 mesh_boundary_geojson=mesh_boundary_geojson,
                 coastline_boundary_geojson=coastline_boundary_geojson,

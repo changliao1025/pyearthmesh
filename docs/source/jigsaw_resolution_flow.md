@@ -25,10 +25,10 @@ flowchart TD
 | --- | --- | --- | --- |
 | YAML `resolutions:` | Target cell edge length (`*_km`) | **km** | Single authoritative source of feature resolutions |
 | YAML `preprocessing:` | `min_edge_length_*`, `vector_buffer_meter` | **m** | Vector geometry conditioning before meshing |
-| Compiled `aConfig_jigsaw` | `dResolution_*`, `dSpac_value`, `FULL_SPHERE_RADIUS` | **km** | `FULL_SPHERE_RADIUS = 6371.0` km |
+| Compiled `aConfig_jigsaw` | `dResolution_*`, `dSpac_value`, `FULL_SPHERE_RADIUS` | **km** | `FULL_SPHERE_RADIUS = earth_radius / 1000.0` km (from `pyearth.system.define_global_variables`) |
 | Rasterization (`preprocess/`) | `res_deg = (30.0 / 3600.0) * resolution_km` | **degrees** | WGS84 global GeoTIFF (`30"` ≈ 1 km) |
 | JIGSAW `spac.xgrid`, `spac.ygrid` | Lon/Lat grid coordinates | **radians** | `[-π, +π]` × `[-π/2, +π/2]` |
-| JIGSAW `spac.value` | Mesh sizing function $h(x)$ | **km** | Used with `hfun_scal = "absolute"` on sphere of radius `6371.0` km |
+| JIGSAW `spac.value` | Mesh sizing function $h(x)$ | **km** | Used with `hfun_scal = "absolute"` on sphere of radius `FULL_SPHERE_RADIUS` km |
 | JIGSAW `spac.slope` | Gradient limit $\|\nabla h(x)\|$ | **dimensionless** (`km/km`) | Default `dhdx_lim = 0.25` |
 
 ---
@@ -173,7 +173,7 @@ When `iFlag_spac=True`, `run_jigsaw()` uses `(ncolumn_space, nrow_space)` from `
 ```python
 spac = jigsawpy.jigsaw_msh_t()
 spac.mshID = "ellipsoid-grid"
-spac.radii = np.full(3, FULL_SPHERE_RADIUS, dtype=spac.REALS_t)  # 6371.0 km
+spac.radii = np.full(3, FULL_SPHERE_RADIUS, dtype=spac.REALS_t)  # earth_radius / 1000.0 km
 spac.xgrid = np.linspace(-np.pi, +np.pi, ncolumn_space)           # West -> East (rad)
 spac.ygrid = np.linspace(-0.5 * np.pi, +0.5 * np.pi, nrow_space)  # South -> North (rad)
 spac.value = np.full((nrow_space, ncolumn_space), dSpac_value, dtype=spac.REALS_t)
@@ -219,7 +219,7 @@ Each enabled feature layer updates `spac.value` using **element-wise minimum**, 
 
 - JIGSAW options set from config:
   - `opts.hfun_file = "<workspace>/tmp/spac.msh"`
-  - `opts.hfun_scal = "absolute"` (interprets `spac.value` directly in km on the `6371.0` km sphere)
+  - `opts.hfun_scal = "absolute"` (interprets `spac.value` directly in km on the `FULL_SPHERE_RADIUS` km sphere)
   - `opts.hfun_hmin`, `opts.hfun_hmax` (optional global lower/upper clamps)
 - When `opts.bisection < 0` (default heuristic), `spac.value` also determines the multi-level `tetris` subdivision depth:
   ```python

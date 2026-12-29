@@ -538,14 +538,14 @@ def check_mesh_parameters(
             )
 
     uses_coastline_mask = mesh_type_name is None or (
-        mesh_type_name == "mpas"
-        or (mesh_type_name in ("tin", "unstructured_tin") and iFlag_run_jigsaw == 1)
+        mesh_type_name in ("mpas", "tin", "unstructured_tin") and iFlag_run_jigsaw == 1
     )
     if iFlag_land_ocean_mask == 1:
         if not uses_coastline_mask:
-            warnings.append(
-                f"iFlag_land_ocean_mask=1 is ignored during {mesh_type_name} mesh generation."
-            )
+            if not (mesh_type_name == "mpas" and iFlag_run_jigsaw == 0):
+                warnings.append(
+                    f"iFlag_land_ocean_mask=1 is ignored during {mesh_type_name} mesh generation."
+                )
         else:
             coastline_missing = not sFilename_coastline or not os.path.isfile(
                 sFilename_coastline
@@ -1060,6 +1060,7 @@ def generate_mesh(
             "sFilename_land_ocean_mask": _sFilename_land_ocean_mask,
             "iFlag_run_jigsaw": _iFlag_run_jigsaw,
             "aConfig_jigsaw": _aConfig_jigsaw,
+            "sFilename_mpas_mesh_netcdf": _sFilename_mpas_mesh_netcdf,
         },
         strict=False,
         expect_coastline_file=True,
@@ -1140,7 +1141,11 @@ def generate_mesh(
             iFlag_arctic_in=_iFlag_arctic,
             sWorkspace_jigsaw_in=_sWorkspace_jigsaw,
             sFilename_mpas_mesh_netcdf_in=_sFilename_mpas_mesh_netcdf,
-            sFilename_jigsaw_mesh_netcdf_in=_sFilename_jigsaw_mesh_netcdf,
+            sFilename_jigsaw_mesh_netcdf_in=(
+                None
+                if (_iFlag_run_jigsaw == 0 and _sFilename_mpas_mesh_netcdf)
+                else _sFilename_jigsaw_mesh_netcdf
+            ),
             sFilename_land_ocean_mask_in=mask_for_mpas,
             aConfig_jigsaw_in=_aConfig_jigsaw,
             pBoundary_in=boundary_for_mpas,

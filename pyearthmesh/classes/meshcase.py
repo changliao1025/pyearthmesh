@@ -59,8 +59,20 @@ class MeshCase(BaseCase):
                     self.config[key] = os.path.join(ws_str, filename)
 
     @property
+    def is_reusing_mpas_mesh(self) -> bool:
+        """Whether an existing MPAS NetCDF mesh is being reused without running JIGSAW."""
+        sFilename_mpas = self.config.get("sFilename_mpas_mesh_netcdf")
+        return (
+            str(self.config.get("sMesh_type", "")).lower() == "mpas"
+            and int(bool(self.config.get("iFlag_run_jigsaw", 0))) == 0
+            and bool(sFilename_mpas and os.path.isfile(sFilename_mpas))
+        )
+
+    @property
     def should_preprocess_coastline(self) -> bool:
         """Whether coastline preprocessing is enabled for this mesh case."""
+        if self.is_reusing_mpas_mesh:
+            return False
         return (
             int(bool(self.config.get("iFlag_preprocess_coastline", 1))) == 1
             and int(bool(self.config.get("iFlag_land_ocean_mask", 0))) == 1
@@ -228,20 +240,22 @@ class MeshCase(BaseCase):
         min_edge_meter = self._resolve_min_edge_length_meter(
             "river_network", prep, jigsaw_cfg
         )
-        if min_edge_meter is None and not flag_spac:
+        do_rasterize = flag_spac and not self.is_reusing_mpas_mesh
+        if min_edge_meter is None and not do_rasterize:
             return None
 
         candidates: list[str] = []
         for path in river_network_vector or []:
             if path and os.path.isfile(path) and path not in candidates:
                 candidates.append(path)
-        jigsaw_river = jigsaw_cfg.get("sFilename_river_network_vector")
-        if (
-            jigsaw_river
-            and os.path.isfile(str(jigsaw_river))
-            and str(jigsaw_river) not in candidates
-        ):
-            candidates.append(str(jigsaw_river))
+        if not (self.is_reusing_mpas_mesh and candidates):
+            jigsaw_river = jigsaw_cfg.get("sFilename_river_network_vector")
+            if (
+                jigsaw_river
+                and os.path.isfile(str(jigsaw_river))
+                and str(jigsaw_river) not in candidates
+            ):
+                candidates.append(str(jigsaw_river))
         if not candidates:
             return None
 
@@ -251,16 +265,32 @@ class MeshCase(BaseCase):
             output_workspace=ws_out,
             min_edge_length_meter=min_edge_meter,
             mode=str(prep.get("min_edge_length_river_mode", "all")),
-            rasterize=flag_spac,
+            rasterize=do_rasterize,
             resolution_km=float(jigsaw_cfg.get("dResolution_river_network", 3.0)),
             resolution_deg=resolution_deg,
         )
 
         if min_edge_meter is not None:
             jigsaw_cfg["sFilename_river_network_vector"] = result["vectors"][0]
+            cond_map = dict(self.config.get("aMap_river_network_conditioned") or {})
+            for src, dst in zip(candidates, result["vectors"]):
+                cond_map[os.path.abspath(src)] = dst
+            self.config["aMap_river_network_conditioned"] = cond_map
         if result["raster"]:
             jigsaw_cfg["sFilename_river_network_raster"] = result["raster"]
         return result
+
+    def get_conditioned_river_network(self, src_path: str | None) -> str | None:
+        """Return the conditioned river vector path for ``src_path``, if produced."""
+        if not src_path:
+            return None
+        cond_map = self.config.get("aMap_river_network_conditioned")
+        if not isinstance(cond_map, dict):
+            return None
+        dst = cond_map.get(os.path.abspath(src_path))
+        if dst and os.path.isfile(dst):
+            return dst
+        return None
 
     def preprocess_coastline(
         self,
@@ -449,7 +479,10 @@ class MeshCase(BaseCase):
                 print("The mesh boundary file does not exist!")
                 return result
 
-        if int(bool(self.config.get("iFlag_land_ocean_mask", 0))) == 1:
+        if (
+            not self.is_reusing_mpas_mesh
+            and int(bool(self.config.get("iFlag_land_ocean_mask", 0))) == 1
+        ):
             sFilename_coast_raw = self.config.get("sFilename_coastline_boundary", "")
             if sFilename_coast_raw and os.path.abspath(
                 sFilename_coast_raw
@@ -482,7 +515,8 @@ class MeshCase(BaseCase):
         # Resolve one unified target JIGSAW spac grid resolution for all feature rasters
         _, _, spac_res_deg = self.resolve_spac_grid()
 
-        # 1. River network (runs first so coastline river-reconciliation uses conditioned rivers)
+        # 1. River network (runs first so coastline river-reconciliation uses conditioned rivers,
+        # and also runs when reusing an existing MPAS mesh so pyflowline has conditioned flowlines)
         river_result = self.preprocess_river_network(
             output_workspace=ws_out,
             river_network_vector=river_network_vector,
@@ -496,6 +530,9 @@ class MeshCase(BaseCase):
         )
         if river_result is not None:
             result["river_network"] = river_result
+
+        if self.is_reusing_mpas_mesh:
+            return result
 
         # 2. Coastline / land-ocean mask
         if self.should_preprocess_coastline:

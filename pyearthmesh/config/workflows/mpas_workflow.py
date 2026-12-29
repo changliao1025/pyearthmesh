@@ -49,6 +49,8 @@ class MPASWorkflow(BaseWorkflow):
                 "mesh_boundary": "",
                 "region_geometry": "",
                 "dam_vector": "",
+                "mpas_mesh_netcdf": "",
+                "jigsaw_mesh_netcdf": "",
             },
             "jigsaw": {
                 "standalone": True,
@@ -184,14 +186,16 @@ class MPASWorkflow(BaseWorkflow):
             "lake_boundary_vector": "sFilename_lake_boundary_vector",
             "mesh_boundary": "sFilename_mesh_boundary",
             "boundary_file": "sFilename_mesh_boundary",
+            "mpas_mesh_netcdf": "sFilename_mpas_mesh_netcdf",
+            "jigsaw_mesh_netcdf": "sFilename_jigsaw_mesh_netcdf",
         }
         for path_key, config_key in feature_files.items():
             value = paths.get(path_key) or features.get(path_key)
             if value:
                 config[config_key] = value
 
-        # Default all min_edge_length_* preprocessing thresholds (meters) from
-        # the corresponding feature resolution (km) when not explicitly set.
+        # Set all min_edge_length_* preprocessing thresholds (meters) directly from
+        # the corresponding feature resolution (km).
         prep_cfg = dict(config.get("aConfig_preprocessing") or {})
         for feature, res_key in (
             ("river_network", "dResolution_river_network"),
@@ -200,10 +204,9 @@ class MPASWorkflow(BaseWorkflow):
             ("lake_boundary", "dResolution_lake_boundary"),
         ):
             min_key = f"min_edge_length_{feature}"
-            if prep_cfg.get(min_key) is None:
-                res_km = config.get(res_key)
-                if res_km is not None and float(res_km) > 0:
-                    prep_cfg[min_key] = float(res_km) * 1000.0
+            res_km = config.get(res_key)
+            if res_km is not None and float(res_km) > 0:
+                prep_cfg[min_key] = float(res_km) * 1000.0
         config["aConfig_preprocessing"] = prep_cfg
 
         return config

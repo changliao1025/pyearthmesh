@@ -3,6 +3,8 @@ import platform
 from pathlib import Path
 from typing import Any
 
+from pyearth.system.define_global_variables import earth_radius
+
 # ==============================================================================
 # Project & Package Path Resolution
 # ==============================================================================
@@ -128,6 +130,8 @@ DEFAULT_CONFIG: dict[str, dict[str, Any]] = {
         "lake_boundary_vector": "",
         "naturalearth_land": "",
         "spatial_reference": "",
+        "mpas_mesh_netcdf": "",
+        "jigsaw_mesh_netcdf": "",
         "output_mesh": "",
     },
     "region": {
@@ -194,7 +198,7 @@ DEFAULT_CONFIG: dict[str, dict[str, Any]] = {
         "mesh_iter": 3,
         "geom_mshID": "ellipsoid-mesh",
         "spac_mshID": "ellipsoid-grid",
-        "FULL_SPHERE_RADIUS": 6371.0,
+        "FULL_SPHERE_RADIUS": earth_radius / 1000.0,
         "verbosity": 0,
         "mesh_kern": "delfront",
         "optm_kern": "odt+dqdx",

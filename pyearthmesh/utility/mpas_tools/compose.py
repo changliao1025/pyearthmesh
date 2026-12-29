@@ -1,6 +1,6 @@
 import jigsawpy
 import numpy as np
-from mpas_tools.cime.constants import constants
+from pyearth.system.define_global_variables import earth_radius
 
 """
 VANILLA-50: a "vanilla" quasi-uniform global config., h=50km
@@ -8,7 +8,7 @@ VANILLA-50: a "vanilla" quasi-uniform global config., h=50km
 """
 # Authors: Darren Engwirda
 
-FULL_SPHERE_RADIUS = constants["SHR_CONST_REARTH"] / 1.0e003
+FULL_SPHERE_RADIUS = earth_radius / 1000.0
 
 
 def setgeom():

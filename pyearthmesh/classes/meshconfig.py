@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 from pathlib import Path
 
 import yaml
+from pyearth.system.define_global_variables import earth_radius
 
 
 class BaseMeshConfig(ABC):
@@ -70,7 +71,7 @@ class JigsawConfig(BaseMeshConfig):
             "geom_mshID": "ellipsoid-mesh",  # Geometry mesh type
             "spac_mshID": "ellipsoid-grid",  # Spacing grid type
             # Earth/sphere parameters
-            "FULL_SPHERE_RADIUS": 6371.0,  # Earth radius in km
+            "FULL_SPHERE_RADIUS": earth_radius / 1000.0,  # Earth radius in km
             # Gradient limiting
             "dhdx_lim": 0.25,  # Gradient limit for mesh sizing
             # File paths for features

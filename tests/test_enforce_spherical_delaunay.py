@@ -5,14 +5,17 @@ import unittest
 import netCDF4 as nc
 import numpy as np
 from jigsawpy import jigsaw_msh_t
+from pyearth.system.define_global_variables import earth_radius
 
 from pyearthmesh.utility.mpas_tools.mpasmsh import (
     enforce_spherical_delaunay,
     jigsaw_mesh_to_netcdf,
 )
 
+EARTH_RADIUS_KM = earth_radius / 1000.0
 
-def _lonlat_to_xyz(lon_deg, lat_deg, radius=6371.0):
+
+def _lonlat_to_xyz(lon_deg, lat_deg, radius=EARTH_RADIUS_KM):
     lon = np.deg2rad(lon_deg)
     lat = np.deg2rad(lat_deg)
     return np.array(
@@ -31,10 +34,10 @@ def _make_non_delaunay_quad_mesh(constrained_diag=False, radial_offset_km=0.0):
     # Splitting along long diagonal (A, B) gives two obtuse triangles (non-Delaunay).
     pts = np.vstack(
         [
-            _lonlat_to_xyz(-0.5, 0.0, 6371.0),  # 0: A
-            _lonlat_to_xyz(+0.5, 0.0, 6371.0),  # 1: B
-            _lonlat_to_xyz(0.0, +0.15, 6371.0 - radial_offset_km),  # 2: C
-            _lonlat_to_xyz(0.0, -0.15, 6371.0),  # 3: D
+            _lonlat_to_xyz(-0.5, 0.0, EARTH_RADIUS_KM),  # 0: A
+            _lonlat_to_xyz(+0.5, 0.0, EARTH_RADIUS_KM),  # 1: B
+            _lonlat_to_xyz(0.0, +0.15, EARTH_RADIUS_KM - radial_offset_km),  # 2: C
+            _lonlat_to_xyz(0.0, -0.15, EARTH_RADIUS_KM),  # 3: D
         ]
     )
 
@@ -84,7 +87,7 @@ class TestEnforceSphericalDelaunay(unittest.TestCase):
             constrained_diag=False, radial_offset_km=5.0
         )
         orig_coords = mesh.vert3["coord"].copy()
-        sphere_radius_m = 6371.0e3
+        sphere_radius_m = earth_radius
 
         with tempfile.TemporaryDirectory() as tmpdir:
             out_nc = os.path.join(tmpdir, "mesh_triangles.nc")

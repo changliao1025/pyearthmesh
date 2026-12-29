@@ -44,7 +44,7 @@ File: `pyearthmesh/meshes/unstructured/jigsaw/run_jigsaw.py`
 - **Geometry (`geom`)**: Assembles optional point, polyline, and polygon
   constraints (`dam`, `city`, `river_network`, `coastline`,
   `watershed_boundary`, `lake_boundary`) in radians on a sphere of radius
-  `FULL_SPHERE_RADIUS = 6371.0` km (or Euclidean if configured).
+  `FULL_SPHERE_RADIUS = earth_radius / 1000.0` km (from `pyearth.system.define_global_variables`, or Euclidean if configured).
 - **Spacing field (`spac`)**: Builds a global lat/lon spacing raster
   (`ncolumn_space` × `nrow_space`, `h(x)` in km) combining ocean, land,
   coastline, river, watershed, lake, dam, and city target resolutions. Flips

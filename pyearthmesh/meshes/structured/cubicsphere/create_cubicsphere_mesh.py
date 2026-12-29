@@ -10,6 +10,7 @@ from osgeo import ogr, osr
 from pyearth.gis.gdal.gdal_vector_format_support import (  # future support for multiple vector formats
     get_vector_driver_from_filename,
 )
+from pyearth.system.define_global_variables import earth_radius
 
 from pyearthmesh.utility.conversion.convert_coordinates import (
     convert_gcs_coordinates_to_meshcell,
@@ -266,8 +267,8 @@ def create_cubicsphere_mesh(
 
     # convert the resolution to km
     dResolution_km = dResolution_meter_in / 1000.0
-    # radius of the earth
-    dRadius = 6371.0
+    # radius of the earth in km
+    dRadius = earth_radius / 1000.0
     # calculate the circumference
     dCircumference = 2.0 * np.pi * dRadius
     dLength = dCircumference / 4.0
