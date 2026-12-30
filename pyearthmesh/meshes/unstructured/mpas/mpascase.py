@@ -62,9 +62,11 @@ class mpascase(MeshCase):
         else:
             self.sFilename_jigsaw_mesh_netcdf = None
 
-        if "sFilename_coastline_boundary" in aConfig_in:
+        if aConfig_in.get("sFilename_coastline_vector"):
+            self.sFilename_land_ocean_mask = aConfig_in["sFilename_coastline_vector"]
+        elif aConfig_in.get("sFilename_coastline_boundary"):
             self.sFilename_land_ocean_mask = aConfig_in["sFilename_coastline_boundary"]
-        elif "sFilename_land_ocean_mask" in aConfig_in:
+        elif aConfig_in.get("sFilename_land_ocean_mask"):
             self.sFilename_land_ocean_mask = aConfig_in["sFilename_land_ocean_mask"]
         if self.sFilename_land_ocean_mask:
             self.config.setdefault(

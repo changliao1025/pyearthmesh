@@ -344,6 +344,19 @@ class MeshCase(BaseCase):
             coastline_km = jigsaw_cfg.get("dResolution_coastline")
 
         ws_out = output_workspace or self.output_workspace
+        jigsaw_coastline = (
+            jigsaw_cfg.get("sFilename_coastline_vector")
+            if isinstance(jigsaw_cfg, dict)
+            else None
+        )
+        coastline_src = (
+            prep.get("coastline_vector")
+            or self.config.get("sFilename_coastline_vector")
+            or jigsaw_coastline
+            or self.config.get("sFilename_coastline_boundary")
+            or prep.get("naturalearth_land")
+            or None
+        )
         result = preprocess_coastline_and_land_ocean_mask(
             output_workspace=ws_out,
             ocean_km=float(ocean_km if ocean_km is not None else 100.0),
@@ -351,11 +364,7 @@ class MeshCase(BaseCase):
             coastline_km=float(coastline_km) if coastline_km is not None else None,
             island_area_multiplier=float(prep.get("island_area_multiplier", 10.0)),
             naturalearth_resolution=str(prep.get("naturalearth_resolution", "110m")),
-            sFilename_coastline_boundary=(
-                prep.get("naturalearth_land")
-                or self.config.get("sFilename_coastline_boundary")
-                or None
-            ),
+            sFilename_coastline_boundary=coastline_src,
             river_network_vector=river_vectors or None,
             region_geometry=prep.get("region_geometry") or None,
             remove_internal_rings=bool(prep.get("remove_internal_rings", True)),

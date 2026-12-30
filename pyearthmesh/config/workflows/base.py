@@ -233,23 +233,38 @@ class BaseWorkflow(ABC):
         native_config["iFlag_mesh_boundary"] = i_flag_mesh_boundary
 
         preprocessing = spec_data.get("preprocessing")
-        land_ocean_mask = paths.get("naturalearth_land")
+        coastline_vector = paths.get("coastline_vector") or features.get(
+            "coastline_vector"
+        )
+        naturalearth_land = paths.get("naturalearth_land")
         region_geometry = paths.get("region_geometry")
-        if (
-            (isinstance(preprocessing, dict) and preprocessing)
-            or land_ocean_mask
-            or region_geometry
-        ):
+        prep_dict = preprocessing if isinstance(preprocessing, dict) else {}
+        effective_coastline = (
+            coastline_vector
+            or prep_dict.get("coastline_vector")
+            or naturalearth_land
+            or prep_dict.get("naturalearth_land")
+        )
+        if prep_dict or effective_coastline or region_geometry:
             prep_cfg = dict(native_config.get("aConfig_preprocessing") or {})
-            if isinstance(preprocessing, dict):
-                prep_cfg.update(
-                    {k: v for k, v in preprocessing.items() if v is not None}
-                )
-            if land_ocean_mask and not prep_cfg.get("naturalearth_land"):
-                prep_cfg["naturalearth_land"] = land_ocean_mask
-                native_config.setdefault(
-                    "sFilename_coastline_boundary", land_ocean_mask
-                )
+            if prep_dict:
+                prep_cfg.update({k: v for k, v in prep_dict.items() if v is not None})
+            # coastline_vector is the primary coastline input; naturalearth_land
+            # is an instance/fallback used only when coastline_vector is missing.
+            primary_coastline = coastline_vector or prep_dict.get("coastline_vector")
+            fallback_naturalearth = naturalearth_land or prep_dict.get(
+                "naturalearth_land"
+            )
+            if primary_coastline:
+                prep_cfg["coastline_vector"] = primary_coastline
+                prep_cfg.pop("naturalearth_land", None)
+                native_config["sFilename_coastline_boundary"] = primary_coastline
+                native_config["sFilename_coastline_vector"] = primary_coastline
+            elif fallback_naturalearth:
+                prep_cfg["coastline_vector"] = fallback_naturalearth
+                prep_cfg["naturalearth_land"] = fallback_naturalearth
+                native_config["sFilename_coastline_boundary"] = fallback_naturalearth
+                native_config["sFilename_coastline_vector"] = fallback_naturalearth
             if region_geometry and not prep_cfg.get("region_geometry"):
                 prep_cfg["region_geometry"] = region_geometry
             native_config["aConfig_preprocessing"] = prep_cfg

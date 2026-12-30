@@ -747,6 +747,87 @@ def test_naturalearth_land_maps_to_land_ocean_mask(tmp_path):
         == loaded["paths"]["naturalearth_land"]
     )
     assert (
+        compiled_mpas["aConfig_preprocessing"]["coastline_vector"]
+        == loaded["paths"]["naturalearth_land"]
+    )
+    assert (
         compiled_mpas["sFilename_coastline_boundary"]
         == loaded["paths"]["naturalearth_land"]
     )
+    assert (
+        compiled_mpas["sFilename_coastline_vector"]
+        == loaded["paths"]["naturalearth_land"]
+    )
+
+
+def test_coastline_vector_precedence_over_naturalearth_land(tmp_path):
+    from pyearthmesh.config import compile_workflow, load_workflow_config
+
+    coast_path = tmp_path / "custom_coastline.geojson"
+    coast_path.write_text("{}", encoding="utf-8")
+    ne_path = tmp_path / "naturalearth_land.parquet"
+    ne_path.write_text("{}", encoding="utf-8")
+
+    # 1. Both provided: coastline_vector wins, naturalearth_land is ignored
+    yaml_both = tmp_path / "both.yaml"
+    yaml_both.write_text(
+        "\n".join(
+            [
+                "workflow:",
+                "  mesh_type: mpas",
+                "paths:",
+                f"  coastline_vector: {coast_path}",
+                f"  naturalearth_land: {ne_path}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    compiled_both = compile_workflow(load_workflow_config(yaml_both))
+    assert compiled_both["sFilename_coastline_vector"] == str(coast_path.resolve())
+    assert compiled_both["sFilename_coastline_boundary"] == str(coast_path.resolve())
+    assert compiled_both["aConfig_preprocessing"]["coastline_vector"] == str(
+        coast_path.resolve()
+    )
+    assert "naturalearth_land" not in compiled_both["aConfig_preprocessing"]
+
+    # 2. coastline_vector empty + naturalearth_land provided: fallback to naturalearth_land
+    yaml_fallback = tmp_path / "fallback.yaml"
+    yaml_fallback.write_text(
+        "\n".join(
+            [
+                "workflow:",
+                "  mesh_type: mpas",
+                "paths:",
+                '  coastline_vector: ""',
+                f"  naturalearth_land: {ne_path}",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    compiled_fallback = compile_workflow(load_workflow_config(yaml_fallback))
+    assert compiled_fallback["sFilename_coastline_vector"] == str(ne_path.resolve())
+    assert compiled_fallback["sFilename_coastline_boundary"] == str(ne_path.resolve())
+    assert compiled_fallback["aConfig_preprocessing"]["coastline_vector"] == str(
+        ne_path.resolve()
+    )
+
+    # 3. Both missing/empty: neither is set (auto-download during preprocessing)
+    yaml_neither = tmp_path / "neither.yaml"
+    yaml_neither.write_text(
+        "\n".join(
+            [
+                "workflow:",
+                "  mesh_type: mpas",
+                "paths:",
+                '  coastline_vector: ""',
+                '  naturalearth_land: ""',
+            ]
+        ),
+        encoding="utf-8",
+    )
+    compiled_neither = compile_workflow(load_workflow_config(yaml_neither))
+    assert not compiled_neither.get("sFilename_coastline_vector")
+    assert not compiled_neither.get("sFilename_coastline_boundary")
+    prep_neither = compiled_neither.get("aConfig_preprocessing") or {}
+    assert not prep_neither.get("coastline_vector")
+    assert not prep_neither.get("naturalearth_land")

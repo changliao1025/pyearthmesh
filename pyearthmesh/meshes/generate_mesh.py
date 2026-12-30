@@ -499,7 +499,8 @@ def check_mesh_parameters(
     )
     iFlag_run_jigsaw = int(bool(_extract_param(case_or_config, "iFlag_run_jigsaw", 0)))
     sFilename_coastline = (
-        _extract_param(case_or_config, "sFilename_coastline_boundary")
+        _extract_param(case_or_config, "sFilename_coastline_vector")
+        or _extract_param(case_or_config, "sFilename_coastline_boundary")
         or _extract_param(case_or_config, "sFilename_land_ocean_mask")
         or _extract_param(case_or_config, "sFilename_coastline_boundary_geojson")
     )
@@ -558,38 +559,39 @@ def check_mesh_parameters(
                         else "The land ocean mask coastal boundary file does not exist!"
                     )
             else:
-                aConfig_preprocessing = _extract_param(
-                    case_or_config, "aConfig_preprocessing"
-                )
-                naturalearth_land = (
-                    aConfig_preprocessing.get("naturalearth_land")
-                    if isinstance(aConfig_preprocessing, dict)
-                    else None
-                )
-                has_local_naturalearth = bool(
-                    naturalearth_land and os.path.isfile(naturalearth_land)
-                )
-                if naturalearth_land and not has_local_naturalearth:
-                    errors.append(
-                        f"The naturalearth_land file does not exist: {naturalearth_land}"
+                if coastline_missing:
+                    aConfig_preprocessing = _extract_param(
+                        case_or_config, "aConfig_preprocessing"
                     )
-                if coastline_missing and not has_local_naturalearth:
-                    reason = (
-                        f"does not exist: {sFilename_coastline}"
-                        if sFilename_coastline
-                        else "is not provided"
+                    naturalearth_land = (
+                        aConfig_preprocessing.get("naturalearth_land")
+                        if isinstance(aConfig_preprocessing, dict)
+                        else None
                     )
-                    if iFlag_preprocess_coastline == 0:
-                        warnings.append(
-                            f"sFilename_coastline_boundary {reason}; enabling "
-                            "iFlag_preprocess_coastline=1 to download from Natural Earth by default."
+                    has_local_naturalearth = bool(
+                        naturalearth_land and os.path.isfile(naturalearth_land)
+                    )
+                    if naturalearth_land and not has_local_naturalearth:
+                        errors.append(
+                            f"The naturalearth_land file does not exist: {naturalearth_land}"
                         )
-                        _set_param(case_or_config, "iFlag_preprocess_coastline", 1)
-                    elif sFilename_coastline:
-                        warnings.append(
-                            f"sFilename_coastline_boundary {reason}; "
-                            "preprocessing will download from Natural Earth by default."
+                    if not has_local_naturalearth:
+                        reason = (
+                            f"does not exist: {sFilename_coastline}"
+                            if sFilename_coastline
+                            else "is not provided"
                         )
+                        if iFlag_preprocess_coastline == 0:
+                            warnings.append(
+                                f"sFilename_coastline_boundary {reason}; enabling "
+                                "iFlag_preprocess_coastline=1 to download from Natural Earth by default."
+                            )
+                            _set_param(case_or_config, "iFlag_preprocess_coastline", 1)
+                        elif sFilename_coastline:
+                            warnings.append(
+                                f"sFilename_coastline_boundary {reason}; "
+                                "preprocessing will download from Natural Earth by default."
+                            )
 
     if iFlag_run_jigsaw == 1:
         aConfig_jigsaw = _extract_param(

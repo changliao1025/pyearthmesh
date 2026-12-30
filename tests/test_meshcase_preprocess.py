@@ -299,6 +299,76 @@ class TestMeshCasePreprocessDispatch(unittest.TestCase):
         self.assertEqual(int(m_down.sum()), 1)
         self.assertTrue(m_down[0, 1])
 
+    def test_preprocess_coastline_source_precedence(self):
+        coast_in = self.workspace / "custom_coast.geojson"
+        coast_in.write_text("{}", encoding="utf-8")
+        ne_in = self.workspace / "naturalearth.parquet"
+        ne_in.write_text("{}", encoding="utf-8")
+
+        fake_result = {
+            "coastline_vector": str(self.workspace / "out_coast.geojson"),
+            "coastline_raster": "",
+            "nrow_space": 10,
+            "ncolumn_space": 20,
+        }
+
+        # 1. Both provided -> coastline_vector wins over naturalearth_land
+        case_both = MeshCase(
+            {
+                "sWorkspace_output": str(self.workspace),
+                "sMesh_type": "mpas",
+                "iFlag_run_jigsaw": 1,
+                "iFlag_land_ocean_mask": 1,
+                "sFilename_coastline_vector": str(coast_in),
+                "aConfig_preprocessing": {"naturalearth_land": str(ne_in)},
+            }
+        )
+        with patch(
+            "pyearthmesh.utility.coastline.preprocess_coastline.preprocess_coastline_and_land_ocean_mask",
+            return_value=fake_result,
+        ) as mock_prep:
+            case_both.preprocess_coastline()
+        self.assertEqual(
+            mock_prep.call_args.kwargs["sFilename_coastline_boundary"],
+            str(coast_in),
+        )
+
+        # 2. Only naturalearth_land -> falls back to naturalearth_land
+        case_ne = MeshCase(
+            {
+                "sWorkspace_output": str(self.workspace),
+                "sMesh_type": "mpas",
+                "iFlag_run_jigsaw": 1,
+                "iFlag_land_ocean_mask": 1,
+                "aConfig_preprocessing": {"naturalearth_land": str(ne_in)},
+            }
+        )
+        with patch(
+            "pyearthmesh.utility.coastline.preprocess_coastline.preprocess_coastline_and_land_ocean_mask",
+            return_value=fake_result,
+        ) as mock_prep:
+            case_ne.preprocess_coastline()
+        self.assertEqual(
+            mock_prep.call_args.kwargs["sFilename_coastline_boundary"],
+            str(ne_in),
+        )
+
+        # 3. Neither provided -> passes None so Natural Earth downloads automatically
+        case_none = MeshCase(
+            {
+                "sWorkspace_output": str(self.workspace),
+                "sMesh_type": "mpas",
+                "iFlag_run_jigsaw": 1,
+                "iFlag_land_ocean_mask": 1,
+            }
+        )
+        with patch(
+            "pyearthmesh.utility.coastline.preprocess_coastline.preprocess_coastline_and_land_ocean_mask",
+            return_value=fake_result,
+        ) as mock_prep:
+            case_none.preprocess_coastline()
+        self.assertIsNone(mock_prep.call_args.kwargs["sFilename_coastline_boundary"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -210,6 +210,7 @@ DEFAULT_CONFIG: dict[str, dict[str, Any]] = {
         "coastline_km": None,
         "island_area_multiplier": 10.0,
         "naturalearth_resolution": "110m",
+        "coastline_vector": None,
         "naturalearth_land": None,
         "region_geometry": None,
         "river_network_vector": None,
